@@ -1,0 +1,308 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eduke | Performance Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+  <script>
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95' },
+            accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; position: fixed; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.01em; background-color: #f8fafc; }
+    .dark body { background-color: #020617; }
+
+    #spotlight {
+      position: fixed; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.12) 0%, transparent 40%);
+      z-index: 5;
+    }
+
+    .glass-sidebar {
+      background: rgba(10, 10, 20, 0.95);
+      backdrop-filter: blur(30px);
+      border-right: 1px solid rgba(139, 92, 246, 0.1);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .nav-item-link { position: relative; transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+    .nav-item-link.active {
+      color: #a78bfa !important;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.15) 0%, transparent 100%);
+    }
+    .nav-item-link.active::before {
+      content: ''; position: absolute; left: 0; top: 25%; height: 50%; width: 4px;
+      background: #d946ef; box-shadow: 0 0 15px #d946ef; border-radius: 0 4px 4px 0;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #8b5cf633; border-radius: 10px; }
+    
+    .stat-card { border-radius: 2rem; position: relative; overflow: hidden; }
+  </style>
+</head>
+
+<body class="text-slate-900">
+
+  <div class="relative z-10 flex h-screen p-0 lg:p-6 gap-0 lg:gap-6 overflow-hidden">
+    
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 ease-in-out h-full">
+      <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden border-r border-white/5 bg-[#0a0a14]/80 backdrop-blur-xl">
+
+        <div class="p-8 pb-4 shrink-0 flex items-center justify-between">
+          <div class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-r from-brand-500 via-accent-fuchsia to-indigo-500 animate-pulse">
+              <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6 object-contain">
+            </div>
+            <div>
+              <h2 class="text-xl font-black tracking-tighter text-white uppercase">Eduke<span class="text-accent-fuchsia">.</span></h2>
+              <p class="text-[8px] font-black text-brand-400 uppercase tracking-[0.3em]">Student Portal</p>
+            </div>
+          </div>
+          <button id="close-sidebar" class="lg:hidden text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+
+        <nav class="flex-grow px-4 space-y-4 overflow-y-auto custom-scroll py-2">
+          <div>
+            <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-2">Academic</p>
+            <div class="space-y-1">
+              <a href="{% url 'student_dashboard' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5">
+                <i class="fa-solid fa-layer-group"></i><span class="font-bold text-sm">Dashboard</span>
+              </a>
+              <a href="{% url 'student_class' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all text-slate-400 hover:text-white hover:bg-white/5">
+                <i class="fa-solid fa-chalkboard"></i><span class="font-bold text-sm">Your Class</span>
+              </a>
+              <a href="#" class="nav-item-link active relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all text-white">
+                <i class="fa-solid fa-chart-line"></i><span class="font-bold text-sm">Performance</span>
+              </a>
+              <div>
+            <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-2">AI Tools</p>
+            <div class="space-y-1">
+              <a href="{% url 'student_prediction' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_prediction' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-fire-flame-curved text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Prediction</span>
+              </a>
+
+              <a href="{% url 'student_eduke_bot' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_eduke_bot' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-robot text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Eduke Bot</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-2">Social</p>
+            <div class="space-y-1">
+              <a href="{% url 'student_chat' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_chat' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-comments text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Eduke Chat</span>
+              </a>
+
+              <a href="{% url 'student_profile' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_profile' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-circle-user text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Profile</span>
+              </a>
+            </div>
+          </div>
+            </div>
+          </div>
+        </nav>
+
+        <div class="p-4 mt-auto">
+          <div class="relative overflow-hidden group bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] p-4 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center border border-white/20 font-black text-white text-xs">
+                {{ student.name|slice:":1"|upper }}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 class="text-[11px] font-black text-white truncate uppercase">{{ student.name }}</h4>
+                <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Student</p>
+              </div>
+            </div>
+            <a href="{% url 'logout' %}" class="group/btn relative flex items-center justify-between px-4 py-2.5 rounded-xl bg-rose-500/5 hover:bg-rose-500 border border-rose-500/20 text-rose-400 transition-all">
+              <span class="text-[9px] font-black uppercase tracking-widest group-hover/btn:text-white">Logout</span>
+              <i class="fa-solid fa-power-off text-[10px] group-hover/btn:text-white"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      
+      <header class="h-24 flex items-center justify-between px-8 shrink-0">
+        <div class="flex items-center gap-6">
+          <button id="hamburger-button" class="lg:hidden w-12 h-12 flex items-center justify-center rounded-2xl glass-card text-brand-600 shadow-lg">
+            <i class="fa-solid fa-bars-staggered"></i>
+          </button>
+          <div>
+            <h2 class="text-2xl lg:text-3xl font-black text-slate-800 dark:text-white tracking-tighter">Academic <span class="text-brand-500 italic">Analytics</span></h2>
+            <p class="text-xs font-bold text-purple-600 dark:text-brand-400 tracking-widest uppercase">Performance Module Active</p>
+          </div>
+        </div>
+        <button id="theme-switch" class="w-12 h-12 rounded-2xl glass-card flex items-center justify-center hover:scale-110 transition-transform">
+          <i id="theme-icon" class="fa-solid fa-moon text-brand-600 text-lg"></i>
+        </button>
+      </header>
+
+      <div id="content-scroll-container" class="flex-1 overflow-y-auto px-4 lg:px-8 pb-12 space-y-8 custom-scroll">
+        
+        <section class="glass-card rounded-[2.5rem] p-8 flex flex-col md:flex-row justify-between items-center shadow-xl border border-white">
+            <div class="flex items-center gap-6">
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center text-white text-3xl font-black shadow-lg">
+                    {{ student.name|slice:":1"|upper }}
+                </div>
+                <div>
+                    <h2 class="text-3xl font-black text-slate-800 dark:text-white uppercase tracking-tighter">{{ student.name }}</h2>
+                    <div class="flex flex-wrap gap-3 mt-2">
+                        <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-lg text-[10px] font-black uppercase tracking-widest">Roll #{{ student.roll_no }}</span>
+                        <span class="px-3 py-1 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-lg text-[10px] font-black uppercase tracking-widest">{{ student.class_name }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 md:mt-0">
+                <form method="GET" action="{% url 'student_performance' %}" class="relative">
+                    <select name="subject_id" class="appearance-none bg-slate-900 text-white pl-6 pr-12 py-4 rounded-2xl font-bold text-sm focus:ring-4 focus:ring-purple-500/20 outline-none cursor-pointer transition-all" onchange="this.form.submit()">
+                        <option value="" selected hidden>Audit Subject...</option>
+                        {% for subject in subjects %}
+                            <option value="{{ subject.id }}" {% if subject.id == selected_subject_id %}selected{% endif %}>{{ subject.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-purple-400 pointer-events-none"></i>
+                </form>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="stat-card bg-purple-600 p-8 text-white shadow-2xl">
+                <h3 class="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 mb-2">Marks Achieved</h3>
+                <p class="text-5xl font-black tracking-tighter">{{ evaluations.marks_percentage|default:"--" }}<span class="text-xl opacity-60">%</span></p>
+                <div class="mt-4 h-1 w-full bg-white/20 rounded-full overflow-hidden">
+                    <div class="h-full bg-white" style="width: {{ evaluations.marks_percentage|default:0 }}%"></div>
+                </div>
+            </div>
+            <div class="stat-card bg-indigo-600 p-8 text-white shadow-2xl">
+                <h3 class="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 mb-2">Attendance</h3>
+                <p class="text-5xl font-black tracking-tighter">{{ evaluations.attendance_percentage|default:"--" }}<span class="text-xl opacity-60">%</span></p>
+                <div class="mt-4 h-1 w-full bg-white/20 rounded-full overflow-hidden">
+                    <div class="h-full bg-white" style="width: {{ evaluations.attendance_percentage|default:0 }}%"></div>
+                </div>
+            </div>
+            <div class="stat-card bg-emerald-600 p-8 text-white shadow-2xl">
+                <h3 class="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 mb-2">Quiz Accuracy</h3>
+                <p class="text-5xl font-black tracking-tighter">{{ quiz_percentage }}<span class="text-xl opacity-60">%</span></p>
+                <div class="mt-4 h-1 w-full bg-white/20 rounded-full overflow-hidden">
+                    <div class="h-full bg-white" style="width: {{ quiz_percentage }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1 space-y-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Faculty Audit</h3>
+                <div class="glass-card rounded-[2rem] p-8 space-y-6">
+                    <div class="flex justify-between items-center"><span class="text-sm font-bold text-slate-500">Study Time</span><span class="font-black text-purple-700 dark:text-brand-400">{{ evaluations.study_time_rating|default:"--" }}</span></div>
+                    <div class="flex justify-between items-center"><span class="text-sm font-bold text-slate-500">Sleep Quality</span><span class="font-black text-purple-700 dark:text-brand-400">{{ evaluations.sleep_time_rating|default:"--" }}</span></div>
+                    <div class="flex justify-between items-center"><span class="text-sm font-bold text-slate-500">Class Participation</span><span class="font-black text-purple-700 dark:text-brand-400">{{ evaluations.class_participation_rating|default:"--" }}</span></div>
+                    <div class="flex justify-between items-center"><span class="text-sm font-bold text-slate-500">Academic Activity</span><span class="font-black text-purple-700 dark:text-brand-400">{{ evaluations.academic_activity_rating|default:"--" }}</span></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest ml-2">Visual Growth</h3>
+                <div class="glass-card rounded-[2.5rem] p-8 h-[350px] shadow-xl relative">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-center pb-10">
+            <button onclick="window.print()" class="group flex items-center gap-3 px-10 py-4 border-2 border-slate-900 dark:border-white rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-slate-900 dark:hover:bg-white hover:text-white dark:hover:text-black transition-all">
+                <i class="fa-solid fa-print"></i> Generate Official Audit
+            </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // Spotlight Effect
+    window.addEventListener('mousemove', e => {
+      document.getElementById('spotlight').style.setProperty('--x', `${e.clientX}px`);
+      document.getElementById('spotlight').style.setProperty('--y', `${e.clientY}px`);
+    });
+
+    // Mobile Sidebar Toggle
+    const hamBtn = document.getElementById('hamburger-button');
+    const sidebar = document.getElementById('sidebar');
+    const closeBtn = document.getElementById('close-sidebar');
+    hamBtn.addEventListener('click', () => sidebar.classList.remove('-translate-x-full'));
+    closeBtn.addEventListener('click', () => sidebar.classList.add('-translate-x-full'));
+
+    // Chart logic
+    let chartInstance = null;
+    const exampleData = JSON.parse("{{ graph_data|safe }}");
+
+    function updateChart(data) {
+        const ctx = document.getElementById("performanceChart").getContext("2d");
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: ["Marks", "Attendance", "Study", "Sleep", "Particip.", "Activity", "Quiz"],
+                datasets: [{
+                    label: "Score",
+                    data: data,
+                    backgroundColor: "#8b5cf6",
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+    document.addEventListener("DOMContentLoaded", () => updateChart(exampleData));
+  </script>
+</body>
+</html>

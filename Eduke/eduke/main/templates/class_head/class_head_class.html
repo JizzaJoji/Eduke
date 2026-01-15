@@ -1,0 +1,330 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eduke | Class Command</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95' },
+                        accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.01em; overflow: hidden; }
+
+        #spotlight {
+            position: fixed; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.12) 0%, transparent 40%);
+            z-index: 1;
+        }
+
+        /* Standard Glassmorphism Wrapper for Sidebar */
+        .glass-sidebar {
+            background: rgba(10, 10, 20, 0.98);
+            backdrop-filter: blur(30px);
+            border-right: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #8b5cf633; border-radius: 10px; }
+        
+        .table-row-animate { animation: fadeIn 0.5s ease forwards; opacity: 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+
+<body class="bg-[#f8fafc] dark:bg-[#020617] antialiased">
+    <div id="spotlight"></div>
+
+    <div class="relative z-10 flex h-screen p-0 lg:p-6 gap-0 lg:gap-6 overflow-hidden">
+        
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 ease-in-out h-full">
+            <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden border border-white/10">
+                
+                <div class="p-8 pb-4 shrink-0 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-fuchsia flex items-center justify-center shadow-lg">
+                        <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6 object-contain">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white tracking-tighter uppercase leading-none">Eduke<span class="text-accent-fuchsia">.</span></h2>
+                        <p class="text-[9px] font-black text-brand-400 uppercase tracking-[0.4em] mt-1">Command</p>
+                    </div>
+                </div>
+
+                <nav class="flex-grow px-4 space-y-2 overflow-y-auto custom-scroll py-8">
+                    <p class="px-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] mb-4">Operations</p>
+                    
+                    <a href="{% url 'class_head_dashboard' %}" class="flex items-center gap-3 px-6 py-3.5 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-table-columns"></i>
+                        <span class="font-bold text-sm">Dashboard</span>
+                    </a>
+
+                    <a href="#" class="relative flex items-center gap-3 px-6 py-3.5 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-white shadow-lg shadow-brand-500/5 group">
+                        <span class="absolute left-2 w-1 h-4 bg-brand-500 rounded-full shadow-[0_0_10px_#8b5cf6]"></span>
+                        <i class="fa-solid fa-chalkboard text-brand-400"></i>
+                        <span class="font-bold text-sm">Your Class</span>
+                    </a>
+
+                    <a href="{% url 'class_head_students' %}" class="flex items-center gap-3 px-6 py-3.5 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-user-group"></i>
+                        <span class="font-bold text-sm">Students</span>
+                    </a>
+
+                    <a href="{% url 'class_head_chat' %}" class="flex items-center gap-3 px-6 py-3.5 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-comments"></i>
+                        <span class="font-bold text-sm">Eduke Chat</span>
+                    </a>
+                </nav>
+
+                <div class="p-4 mt-auto">
+                    <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] p-4">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-black text-white text-xs">
+                                {{ class_head_name|slice:":1" }}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-black text-white truncate">{{ class_head_name }}</p>
+                                <p class="text-[9px] font-bold text-slate-500 uppercase">Class Head</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'logout' %}" class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all duration-300">
+                            <span class="text-[9px] font-black uppercase tracking-widest">Logout</span>
+                            <i class="fa-solid fa-power-off text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main id="main-content" class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="h-20 flex items-center justify-between px-8 shrink-0">
+                <div class="flex items-center gap-4">
+                    <button id="hamburger-button" class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl glass-card text-brand-600">
+                        <i class="fas fa-bars-staggered text-xl"></i>
+                    </button>
+                    <img src="{% static 'main/images/logo_text_long.png' %}" alt="Eduke Logo" class="h-9 dark:invert opacity-90">
+                </div>
+                <button id="theme-switch" class="w-11 h-11 rounded-2xl glass-card flex items-center justify-center text-brand-600 dark:text-amber-400 hover:scale-110 transition-transform">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </header>
+
+            <div id="content-wrapper" class="flex-1 overflow-y-auto px-4 lg:px-8 pb-10 space-y-10 custom-scroll">
+                
+                <section class="p-10 rounded-[3.5rem] bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-900 text-white shadow-2xl relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h1 class="text-4xl font-black tracking-tighter uppercase italic leading-none">{{ class_name }}</h1>
+                        <div class="mt-4 flex items-center gap-4">
+                            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-[0.2em]">Unit Supervisor</span>
+                            <p class="text-brand-200 font-bold uppercase tracking-widest text-xs">{{ class_head_name }}</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-user-gear absolute -right-8 -bottom-8 text-[12rem] opacity-10 -rotate-12"></i>
+                </section>
+
+                <div class="glass-card rounded-[3rem] p-10 shadow-xl border-l-[10px] border-brand-600">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tighter">📢 Broadcast Hub</h3>
+                            <p class="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Digital transmission protocol for unit alerts</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <button onclick="toggleForm()" class="bg-brand-600 text-white text-[10px] font-black uppercase tracking-widest px-8 py-4 rounded-2xl hover:bg-brand-700 shadow-xl shadow-brand-500/20 transition-all">
+                                <i class="fa-solid fa-plus-circle mr-2"></i> New Protocol
+                            </button>
+                            <button onclick="toggleViewAnnouncements()" class="bg-slate-900 dark:bg-white/10 text-white text-[10px] font-black uppercase tracking-widest px-8 py-4 rounded-2xl hover:bg-black dark:hover:bg-white/20 transition-all border border-white/5">
+                                <i class="fa-solid fa-box-archive mr-2"></i> View Logs
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="announcementForm" class="hidden animate-in fade-in slide-in-from-top-4 duration-300 mb-10">
+                        <form id="announcementFormElement" method="POST" class="space-y-6 bg-slate-50/50 dark:bg-white/5 p-8 rounded-[2.5rem] border border-slate-200 dark:border-white/10">
+                            {% csrf_token %}
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Payload Content</label>
+                                <textarea id="announcementText" class="w-full p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-3xl focus:ring-4 focus:ring-brand-500/20 focus:outline-none dark:text-white transition-all text-sm font-medium" rows="3" placeholder="Compose transmission message..." required></textarea>
+                            </div>
+                            <div class="flex justify-end gap-4">
+                                <button type="button" onclick="toggleForm()" class="px-8 py-3 text-[10px] font-black uppercase text-slate-500 hover:text-rose-500 tracking-widest">Abort</button>
+                                <button type="button" id="postAnnouncementBtn" class="bg-brand-600 text-white px-10 py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-lg shadow-brand-500/20">Execute</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="announcementList" class="hidden space-y-6 animate-in fade-in duration-500">
+                        <div class="flex items-center gap-4 mb-6">
+                            <h4 class="text-[10px] font-black text-brand-600 uppercase tracking-[0.4em]">Transmission Logs</h4>
+                            <div class="h-px flex-1 bg-brand-500/20"></div>
+                        </div>
+                        <div id="announcements" class="space-y-6 max-h-[500px] overflow-y-auto custom-scroll pr-4">
+                            {% for announcement in announcements %}
+                            <div class="bg-white dark:bg-white/5 p-8 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm relative overflow-hidden group">
+                                <div class="absolute left-0 top-0 bottom-0 w-2 bg-brand-500 group-hover:w-3 transition-all"></div>
+                                <p class="text-slate-700 dark:text-slate-200 font-semibold leading-relaxed">{{ announcement.1 }}</p>
+                                <p class="text-[10px] text-slate-400 font-black uppercase mt-4 flex items-center gap-2">
+                                    <i class="fa-regular fa-clock"></i> {{ announcement.2|date:"F j, Y, g:i A" }}
+                                </p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-[3.5rem] overflow-hidden shadow-2xl border border-slate-100 dark:border-white/5">
+                    <div class="p-10 border-b border-slate-200 dark:border-white/5 flex flex-col md:flex-row justify-between items-center bg-slate-50/80 dark:bg-white/5 gap-4">
+                        <div>
+                            <h3 class="text-xl font-black text-slate-800 dark:text-white uppercase tracking-tight">Personnel Registry</h3>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Unit capacity status and deployment data</p>
+                        </div>
+                        <span class="px-6 py-2.5 rounded-2xl bg-brand-600 text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-brand-500/20">Count: {{ student_count }}</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-separate border-spacing-0">
+                            <thead>
+                                <tr class="bg-slate-100/50 dark:bg-white/5">
+                                    <th class="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] text-center">Index</th>
+                                    <th class="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Identity</th>
+                                    <th class="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] text-center">Assignment</th>
+                                    <th class="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Protocol</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-white/5">
+                                {% for student in students %}
+                                <tr class="group hover:bg-brand-500/[0.04] transition-colors table-row-animate" style="animation-delay: {{ forloop.counter0|add:1 }}00ms;">
+                                    <td class="px-10 py-6 text-center">
+                                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-mono font-black text-brand-600">#{{ student.roll_no }}</span>
+                                    </td>
+                                    <td class="px-10 py-6">
+                                        <div class="flex items-center gap-5">
+                                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white font-black text-lg shadow-lg group-hover:scale-110 transition-transform">
+                                                {{ student.name|slice:":1" }}
+                                            </div>
+                                            <div>
+                                                <p class="font-black text-slate-900 dark:text-white text-base tracking-tight leading-none mb-1">{{ student.name }}</p>
+                                                <a href="mailto:{{ student.email }}" class="text-[11px] font-bold text-slate-400 hover:text-brand-500 transition-colors lowercase">{{ student.email }}</a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-10 py-6 text-center">
+                                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 text-indigo-500 text-[10px] font-black uppercase tracking-widest">
+                                            {{ class_name }}
+                                        </div>
+                                    </td>
+                                    <td class="px-10 py-6 text-right">
+                                        <a href="{% url 'class_head_student_performance' student.id %}" class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-brand-600 hover:border-brand-500/50 hover:shadow-xl transition-all">
+                                            Profile <i class="fa-solid fa-fingerprint text-xs"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('mousemove', (e) => {
+            document.getElementById('spotlight').style.setProperty('--x', `${e.clientX}px`);
+            document.getElementById('spotlight').style.setProperty('--y', `${e.clientY}px`);
+        });
+
+        const themeBtn = document.getElementById('theme-switch');
+        const themeIcon = document.getElementById('theme-icon');
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        });
+
+        function toggleForm() {
+            document.getElementById('announcementForm').classList.toggle('hidden');
+            document.getElementById('announcementList').classList.add('hidden');
+        }
+
+        function toggleViewAnnouncements() {
+            document.getElementById('announcementList').classList.toggle('hidden');
+            document.getElementById('announcementForm').classList.add('hidden');
+        }
+
+        const hamburgerButton = document.getElementById('hamburger-button');
+        const sidebar = document.getElementById('sidebar');
+        hamburgerButton.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        document.getElementById("postAnnouncementBtn").addEventListener("click", function () {
+            let announcementText = document.getElementById("announcementText").value.trim();
+            if (announcementText === "") {
+                alert("Announcement cannot be empty!");
+                return;
+            }
+
+            fetch("{% url 'class_head_class' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value,
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: new URLSearchParams({ "announcementText": announcementText })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    let announcementsDiv = document.getElementById("announcements");
+                    let newAnnouncement = document.createElement("div");
+                    newAnnouncement.className = "bg-white dark:bg-white/5 p-8 rounded-3xl border border-brand-500 shadow-sm animate-in zoom-in-95 duration-300 relative overflow-hidden";
+                    newAnnouncement.innerHTML = `
+                        <div class="absolute left-0 top-0 bottom-0 w-2 bg-brand-500"></div>
+                        <p class="text-slate-700 dark:text-slate-200 font-semibold leading-relaxed">${announcementText}</p>
+                        <p class="text-[10px] text-slate-400 font-black uppercase mt-4 flex items-center gap-2">📅 Just now</p>
+                    `;
+                    announcementsDiv.prepend(newAnnouncement);
+                    document.getElementById("announcementText").value = "";
+                    toggleForm();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => console.error("Error:", error));
+        });
+    </script>
+</body>
+</html>

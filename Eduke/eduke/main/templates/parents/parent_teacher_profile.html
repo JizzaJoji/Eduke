@@ -1,0 +1,302 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eduke | Teacher Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95' },
+                        accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b', emerald: '#10b981' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; position: fixed; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; transition: background-color 0.5s ease; }
+        .dark body { background-color: #020617; }
+
+        #spotlight {
+            position: fixed; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.15) 0%, transparent 45%);
+            z-index: 1;
+        }
+
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4; z-index: 0; animation: float 20s infinite alternate; }
+        @keyframes float { 0% { transform: translate(0, 0); } 100% { transform: translate(100px, 50px); } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-sidebar {
+            background: rgba(10, 10, 20, 0.98);
+            backdrop-filter: blur(40px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .metadata-tag {
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            border-radius: 1.25rem;
+            padding: 1rem 1.5rem;
+            font-weight: 700;
+            color: #7c3aed;
+        }
+
+        .dark .metadata-tag {
+            background: rgba(139, 92, 246, 0.05);
+            border-color: rgba(255, 255, 255, 0.05);
+            color: #a78bfa;
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+    </style>
+</head>
+
+<body class="antialiased">
+    <div id="spotlight"></div>
+    <div class="orb w-96 h-96 bg-brand-500/10 top-0 left-0"></div>
+    <div class="orb w-80 h-80 bg-fuchsia-500/10 bottom-0 right-0" style="animation-delay: -5s;"></div>
+
+    <div class="relative z-10 flex h-screen overflow-hidden lg:p-6">
+        
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 h-full shrink-0">
+            <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden">
+                
+                <div class="p-8 pb-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 bg-white/5 shadow-lg">
+                        <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white uppercase italic tracking-tighter">Eduke<span class="text-accent-fuchsia">.</span></h2>
+                        <p class="text-[8px] font-black text-brand-400 uppercase tracking-[0.3em]">Parent Portal</p>
+                    </div>
+                </div>
+
+                <nav class="flex-grow px-4 mt-6 space-y-6 overflow-y-auto custom-scroll py-4">
+                    
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Command</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'parent_dashboard' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                               
+                               <i class="fa-solid fa-layer-group text-base-400"></i>
+                                <span class="font-bold text-sm">Dashboard</span>
+                            </a>
+                            <a href="{% url 'parent_class' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-chalkboard"></i>
+                                <span class="font-bold text-sm">Your Class</span>
+                            </a>
+                            <a href="#" class="flex items-center gap-4 px-6 py-3 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-white shadow-lg">
+                                <i class="fa-solid fa-chalkboard-user text-brand-400"></i>
+                                <span class="font-bold text-sm">Your Teacher</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Analytics</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'parent_evaluation' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-square-poll-vertical"></i>
+                                <span class="font-bold text-sm">Evaluation</span>
+                            </a>
+                            <a href="{% url 'student_performance' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <span class="font-bold text-sm">Performance</span>
+                            </a>
+                            <a href="{% url 'parent_prediction' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-fire-flame-curved"></i>
+                                <span class="font-bold text-sm">Score Prediction</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Comms</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'parent_eduke_bot' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-robot"></i>
+                                <span class="font-bold text-sm">Eduke Bot</span>
+                            </a>
+                            <a href="{% url 'parent_chat' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-comments"></i>
+                                <span class="font-bold text-sm">Eduke Chat</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">User</p>
+                        <div class="space-y-1">
+                            <a href="#" class="flex items-center gap-4 px-6 py-3 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-white shadow-lg">
+                               <i class="fa-solid fa-table-columns text-brand-400"></i>
+                                <span class="font-bold text-sm">Profile Settings</span>
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="p-6">
+                    <a href="{% url 'logout' %}" class="flex items-center justify-between p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all font-black text-[10px] uppercase tracking-widest">
+                        <span>Terminate</span>
+                        <i class="fa-solid fa-power-off"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="h-20 flex items-center justify-between px-8 shrink-0 relative z-20">
+                <div class="flex items-center gap-4">
+                    <button id="hamburger-button" class="lg:hidden w-10 h-10 glass-card rounded-xl flex items-center justify-center text-brand-600">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                    <h1 class="text-xl font-black dark:text-white uppercase tracking-tighter leading-none">Teacher <span class="text-brand-500 italic">Identity</span></h1>
+                </div>
+                <button id="theme-switch" class="w-12 h-12 glass-card rounded-2xl flex items-center justify-center text-brand-600 dark:text-amber-400 hover:scale-110 transition-transform shadow-lg">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </header>
+
+            <div id="content-wrapper" class="flex-1 overflow-y-auto px-4 lg:px-10 pb-12 space-y-10 custom-scroll relative z-10">
+                
+                <section class="p-12 rounded-[3.5rem] bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-900 text-white shadow-2xl relative overflow-hidden group">
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 mb-6">
+                            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-[0.2em]">Faculty Protocol</span>
+                        </div>
+                        <h1 class="text-4xl font-black uppercase italic tracking-tighter leading-none mb-4">Academic Oversight</h1>
+                        <p class="text-brand-100 font-bold mt-2 uppercase text-xs tracking-[0.3em]">Connecting Parents with <span class="text-accent-fuchsia underline decoration-2 underline-offset-8">Faculty Nodes</span></p>
+                    </div>
+                    <i class="fa-solid fa-chalkboard-user absolute -right-12 -bottom-12 text-[18rem] opacity-5 -rotate-12 group-hover:rotate-0 transition-transform duration-1000"></i>
+                </section>
+
+                <div class="max-w-5xl mx-auto w-full">
+                    <div class="glass-card rounded-[3.5rem] p-10 lg:p-16 relative overflow-hidden shadow-2xl">
+                        <div class="absolute top-0 right-0 w-96 h-96 bg-brand-500/5 rounded-full -mr-48 -mt-48 blur-[100px] pointer-events-none"></div>
+
+                        <div class="flex flex-col items-center text-center mb-16 relative z-10">
+                            <div class="relative mb-8 group">
+                                <div class="absolute inset-0 bg-brand-500 blur-3xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                                <img src="{% static 'main/images/teacher.png' %}" alt="Teacher" class="w-48 h-48 object-contain relative z-10 drop-shadow-2xl group-hover:scale-105 transition-transform duration-700">
+                            </div>
+                            <h2 class="text-3xl font-black text-slate-800 dark:text-white uppercase tracking-tight leading-none mb-2">{{ teacher_name }}</h2>
+                            <p class="text-xs font-black text-brand-500 uppercase tracking-[0.4em]">Designated Class Head</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 relative z-10">
+                            <div class="space-y-3 group">
+                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-4">Registry Email</label>
+                                <div class="metadata-tag flex items-center justify-between">
+                                    <span class="truncate">{{ teacher_email }}</span>
+                                    <a href="mailto:{{ teacher_email }}" class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center hover:bg-brand-600 transition-all shadow-lg shadow-brand-500/30">
+                                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-4">Assigned Division</label>
+                                <div class="metadata-tag flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-600">
+                                        <i class="fa-solid fa-chalkboard"></i>
+                                    </div>
+                                    <span class="uppercase tracking-tight">{{ class_name }}</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-4">Access Level</label>
+                                <div class="metadata-tag flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+                                        <i class="fa-solid fa-shield-check"></i>
+                                    </div>
+                                    <span class="uppercase tracking-tight">Verified Class Head</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-4">Command Center</label>
+                                <div class="metadata-tag flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-600">
+                                        <i class="fa-solid fa-building-columns"></i>
+                                    </div>
+                                    <span class="uppercase tracking-tight">{{ institution_name }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-20 pt-10 border-t border-slate-100 dark:border-white/5 flex flex-col sm:flex-row items-center justify-center gap-6">
+                            <a href="{% url 'parent_dashboard' %}" class="w-full sm:w-auto px-12 py-5 bg-brand-600 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] shadow-2xl shadow-brand-500/30 hover:-translate-y-1 active:scale-95 transition-all text-center">
+                                Return to Terminal
+                            </a>
+                            <a href="{% url 'parent_chat' %}" class="w-full sm:w-auto px-12 py-5 glass-card rounded-[1.5rem] font-black text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 text-center hover:bg-white transition-all">
+                                Open Comms Link
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    
+
+    <script>
+        // Cursor Spotlight Engine
+        document.addEventListener('mousemove', (e) => {
+            const spotlight = document.getElementById('spotlight');
+            spotlight.style.setProperty('--x', `${e.clientX}px`);
+            spotlight.style.setProperty('--y', `${e.clientY}px`);
+        });
+
+        // Theme Engine
+        const themeBtn = document.getElementById('theme-switch');
+        const themeIcon = document.getElementById('theme-icon');
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            themeIcon.className = isDark ? 'fa-solid fa-sun text-xl text-amber-400' : 'fa-solid fa-moon text-xl text-brand-600';
+        });
+
+        // Responsive Sidebar
+        document.getElementById('hamburger-button').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        });
+    </script>
+</body>
+</html>

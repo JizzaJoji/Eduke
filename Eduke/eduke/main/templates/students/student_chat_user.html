@@ -1,0 +1,284 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eduke | Chat Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      overflow: hidden;
+      letter-spacing: -0.01em;
+    }
+
+    .glass-sidebar {
+      background: rgba(10, 10, 20, 0.95);
+      backdrop-filter: blur(30px);
+      border-right: 1px solid rgba(139, 92, 246, 0.1);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .nav-item-link.active {
+      color: #a78bfa !important;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.15) 0%, transparent 100%);
+    }
+
+    .nav-item-link.active::before {
+      content: ''; position: absolute; left: 0; top: 25%; height: 50%; width: 4px;
+      background: #d946ef; box-shadow: 0 0 15px #d946ef; border-radius: 0 4px 4px 0;
+    }
+
+    /* Message Bubbles */
+    .bubble-sent {
+      background: linear-gradient(135deg, #7c3aed 0%, #4f0074 100%);
+      color: white;
+      border-radius: 20px 20px 4px 20px;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.2);
+    }
+
+    .bubble-received {
+      background: white;
+      color: #1e293b;
+      border-radius: 20px 20px 20px 4px;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #8b5cf633; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #4f0074; }
+ 
+    .sidebar-gradient {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    }
+  </style>
+</head>
+
+<body class="text-slate-900">
+
+  <div class="flex h-screen overflow-hidden">
+    
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 ease-in-out h-full">
+      <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden border-r border-white/5 bg-[#0a0a14]/80 backdrop-blur-xl">
+        <div class="p-8 pb-4 shrink-0 flex items-center justify-between">
+          <div class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-r from-brand-500 via-accent-fuchsia to-indigo-500 animate-pulse">
+              <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6 object-contain">
+            </div>
+            <div>
+              <h2 class="text-xl font-black text-white tracking-tighter uppercase">Eduke<span class="text-accent-fuchsia">.</span></h2>
+              <p class="text-[8px] font-black text-brand-400 uppercase tracking-[0.3em]">Comms Hub</p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="flex-grow px-4 space-y-4 overflow-y-auto custom-scroll py-2">
+          <div>
+            <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-2">Academic</p>
+            <div class="space-y-1">
+              
+              <a href="{% url 'student_dashboard' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_dashboard' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-layer-group text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Dashboard</span>
+              </a>
+
+              <a href="{% url 'student_class' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_class' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-chalkboard text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Your Class</span>
+              </a>
+
+              <a href="{% url 'student_performance' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_performance' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-chart-line text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Performance</span>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-2">AI Tools</p>
+            <div class="space-y-1">
+              <a href="{% url 'student_prediction' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_prediction' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-fire-flame-curved text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Prediction</span>
+              </a>
+
+              <a href="{% url 'student_eduke_bot' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_eduke_bot' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-robot text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Eduke Bot</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-2">Social</p>
+            <div class="space-y-1">
+              <a href="{% url 'student_chat' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_chat' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-comments text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Eduke Chat</span>
+              </a>
+
+              <a href="{% url 'student_profile' %}" class="nav-item-link relative flex items-center gap-3 px-6 py-2.5 rounded-xl transition-all duration-300 group
+                {% if request.resolver_match.url_name == 'student_profile' %} active text-white {% else %} text-slate-400 hover:text-white hover:bg-white/5 {% endif %}">
+                <i class="fa-solid fa-circle-user text-base group-hover:text-brand-400 transition-colors"></i>
+                <span class="font-bold text-sm">Profile</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="p-4 shrink-0 mt-auto lg:mb-4">
+          <div class="relative overflow-hidden group bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] p-4 flex flex-col gap-3 transition-all hover:border-white/20">
+            <div class="flex items-center gap-3">
+              <div class="relative flex-shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center border border-white/20 shadow-lg font-black text-white text-xs">
+                  {{ student_name|slice:":1"|upper }}
+                </div>
+                <div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-[#0a0a14] rounded-full"></div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 class="text-[11px] font-black text-white truncate tracking-tight mb-0.5 uppercase">
+                  {{ student_name }}
+                </h4>
+                <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest leading-none">Student</p>
+              </div>
+            </div>
+            <div class="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+            <a href="{% url 'logout' %}" class="group/btn relative flex items-center justify-between px-4 py-2.5 rounded-xl bg-rose-500/5 hover:bg-rose-500 border border-rose-500/20 hover:border-rose-500 transition-all duration-300">
+              <span class="text-[9px] font-black uppercase tracking-widest text-rose-400 group-hover/btn:text-white transition-colors">Logout</span>
+              <i class="fa-solid fa-power-off text-[10px] text-rose-500 group-hover/btn:text-white transition-colors"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="flex-1 flex flex-col h-screen overflow-hidden">
+      
+      <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 py-4 flex justify-between items-center shrink-0 z-40">
+        <div class="flex items-center gap-4">
+          <button id="hamburger-button" class="lg:hidden text-slate-600 hover:bg-slate-100 p-2 rounded-lg transition-colors"><i class="fas fa-bars text-xl"></i></button>
+          <h1 class="text-xl font-extrabold text-slate-800 tracking-tight uppercase italic">Secure <span class="text-purple-600">Terminal</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+           <div class="hidden sm:flex items-center gap-2 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="text-[10px] font-black uppercase text-emerald-700 tracking-widest">Active Connection</span>
+           </div>
+        </div>
+      </header>
+
+      <div id="content-wrapper" class="flex-1 p-4 lg:p-8 flex flex-col items-center bg-slate-50 overflow-hidden">
+          
+          <div class="w-full max-w-5xl flex flex-col h-full glass-card rounded-[2.5rem] shadow-2xl overflow-hidden border border-white">
+              
+              <div class="p-6 bg-white/50 border-b border-slate-100 flex items-center justify-between shrink-0">
+                  <div class="flex items-center gap-4">
+                      <div class="relative">
+                          <div class="w-14 h-14 text-white flex items-center justify-center rounded-2xl text-xl font-black shadow-lg
+                              {% if selected_user_role == 'class_head' %} bg-gradient-to-br from-purple-700 to-indigo-900 
+                              {% else %} bg-gradient-to-br from-indigo-500 to-blue-700 {% endif %}">
+                              {{ selected_user_name|first|upper }}
+                          </div>
+                          <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full"></span>
+                      </div>
+                      <div>
+                          <h3 class="font-black text-slate-800 tracking-tight text-lg">{{ selected_user_name }}</h3>
+                          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                            {% if selected_user_role == 'class_head' %} Commanding Faculty {% else %} Subject Module Head {% endif %}
+                          </p>
+                      </div>
+                  </div>
+                  <div class="flex gap-2">
+                      <button class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 hover:text-purple-600 transition-colors"><i class="fa-solid fa-phone-slash"></i></button>
+                      <button class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 hover:text-purple-600 transition-colors"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                  </div>
+              </div>
+
+              <div id="message-container" class="flex-1 p-6 lg:p-10 overflow-y-auto space-y-6 scroll-smooth">
+                  {% for message in messages %}
+                  <div class="flex {% if message.1 == logged_in_user_id %}justify-end{% else %}justify-start{% endif %}">
+                      <div class="max-w-[70%] space-y-1">
+                          <div class="{% if message.1 == logged_in_user_id %} bubble-sent {% else %} bubble-received {% endif %} px-5 py-3 text-sm font-medium leading-relaxed">
+                              <p>{{ message.0 }}</p>
+                          </div>
+                          <p class="text-[9px] font-black uppercase text-slate-400 tracking-widest px-2 {% if message.1 == logged_in_user_id %}text-right{% endif %}">
+                              {{ message.3|date:"h:i A" }}
+                          </p>
+                      </div>
+                  </div>
+                  {% empty %}
+                  <div class="h-full flex flex-col items-center justify-center opacity-40">
+                      <i class="fa-solid fa-comment-dots text-6xl mb-4"></i>
+                      <p class="text-sm font-bold uppercase tracking-[0.3em]">No data found. Initiate protocol.</p>
+                  </div>
+                  {% endfor %}
+              </div>
+
+              <div class="p-6 bg-white/50 border-t border-slate-100 shrink-0">
+                  <form id="messageForm" action="" method="POST" class="flex gap-3">
+                      {% csrf_token %}
+                      <div class="flex-1 flex items-center bg-white p-2 rounded-2xl shadow-inner border border-slate-200 focus-within:ring-4 focus-within:ring-purple-500/10 transition-all">
+                          <textarea name="message" id="student-message" placeholder="Type transmission..." required rows="1" 
+                            class="flex-1 bg-transparent border-none focus:ring-0 text-sm py-2 px-4 resize-none font-medium placeholder:text-slate-400"></textarea>
+                          <button type="submit" id="send-message" class="w-12 h-12 bg-slate-900 hover:bg-purple-700 text-white rounded-xl flex items-center justify-center transition-all active:scale-90">
+                              <i class="fa-solid fa-paper-plane"></i>
+                          </button>
+                      </div>
+                  </form>
+              </div>
+
+          </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Auto-scroll to the bottom of the terminal
+    function scrollToBottom() {
+        const container = document.getElementById("message-container");
+        container.scrollTop = container.scrollHeight;
+    }
+    
+    document.addEventListener("DOMContentLoaded", scrollToBottom);
+    
+    const hamburgerButton = document.getElementById('hamburger-button');
+    const sidebar = document.getElementById('sidebar');
+
+    hamburgerButton.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sidebar.classList.toggle('-translate-x-full');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth < 1024 && !sidebar.contains(e.target) && !hamburgerButton.contains(e.target)) {
+        sidebar.classList.add('-translate-x-full');
+      }
+    });
+
+    // Auto-scroll on form submission
+    document.getElementById("messageForm").addEventListener("submit", () => {
+        setTimeout(scrollToBottom, 50);
+    });
+  </script>
+</body>
+</html>

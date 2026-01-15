@@ -1,0 +1,279 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eduke | Teacher Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+  <script>
+    // Initial Theme Check
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa',
+              500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95',
+            },
+            accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b', emerald: '#10b981' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      overflow: hidden;
+    }
+
+    .dark body { background-color: #020617; }
+
+    #spotlight {
+      position: fixed; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.12) 0%, transparent 35%);
+      z-index: 1;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .glass-sidebar {
+      background: #0a0a14;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid #e2e8f0;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .dark .input-field {
+      background: rgba(30, 41, 59, 0.5);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+    }
+
+    ::-webkit-scrollbar { width: 0px; }
+  </style>
+</head>
+
+<body class="antialiased">
+  <div id="spotlight"></div>
+
+  <div class="relative z-10 flex h-screen p-0 lg:p-6 gap-0 lg:gap-6 overflow-hidden">
+
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 ease-in-out h-full">
+      <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden border-r border-white/5">
+        <div class="p-8 pb-4 shrink-0 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 bg-white/5">
+              <img src="{% static 'main/images/logobase_white.png' %}" alt="Logo" class="w-6 h-6 object-contain">
+            </div>
+            <div>
+              <h2 class="text-xl font-black tracking-tighter text-white uppercase">Eduke<span class="text-accent-fuchsia">.</span></h2>
+              <p class="text-[8px] font-black text-brand-400 uppercase tracking-[0.3em]">Portal</p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="flex-grow px-4 space-y-4 overflow-y-auto py-4">
+          <div>
+            <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-2">Command</p>
+            <div class="space-y-1">
+              <a href="{% url 'class_head_dashboard' %}" class="flex items-center gap-3 px-6 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                <i class="fa-solid fa-layer-group text-base"></i>
+                <span class="font-bold text-sm">Dashboard</span>
+              </a>
+              <a href="{% url 'class_head_class' %}" class="flex items-center gap-3 px-6 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                <i class="fa-solid fa-chalkboard text-base"></i>
+                <span class="font-bold text-sm">Your Class</span>
+              </a>
+              <a href="{% url 'class_head_students' %}" class="flex items-center gap-3 px-6 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                <i class="fa-solid fa-user-group text-base"></i>
+                <span class="font-bold text-sm">Students</span>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-2">User</p>
+            <div class="space-y-1">
+              <a href="#" class="flex items-center gap-3 px-6 py-2.5 rounded-xl bg-brand-500/10 border border-brand-500/20 text-white shadow-[0_0_15px_rgba(139,92,246,0.1)]">
+                <i class="fa-solid fa-circle-user text-base text-brand-400"></i>
+                <span class="font-bold text-sm">Profile Settings</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="p-4 mt-auto">
+                    <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] p-4">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-black text-white text-xs">
+                                {{ class_details.2|slice:":1" }}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-black text-white truncate">{{ class_details.2 }}</p>
+                                <p class="text-[9px] font-bold text-slate-500 uppercase">Class Head</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'logout' %}" class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all duration-300">
+                            <span class="text-[9px] font-black uppercase tracking-widest">Logout</span>
+                            <i class="fa-solid fa-power-off text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <header class="h-20 flex items-center justify-between px-8 shrink-0">
+        <div class="flex items-center gap-4">
+          <button id="hamburger-button" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl glass-card">
+            <i class="fa-solid fa-bars-staggered text-brand-600"></i>
+          </button>
+          <h1 class="text-xl font-black dark:text-white uppercase tracking-tight">Teacher <span class="text-brand-500">Registry</span></h1>
+        </div>
+        <button id="theme-switch" class="w-12 h-12 rounded-2xl glass-card flex items-center justify-center hover:scale-105 transition-all">
+          <i id="theme-icon" class="fa-solid fa-moon text-brand-600 dark:text-amber-400"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-4 lg:px-8 pb-10">
+        <div class="max-w-5xl mx-auto space-y-6">
+          
+          <section class="p-8 rounded-[2.5rem] bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-xl relative overflow-hidden">
+            <div class="relative z-10">
+              <h2 class="text-3xl font-black uppercase italic tracking-tighter">Profile Protocol</h2>
+              <p class="text-brand-100 font-bold opacity-80 uppercase text-[10px] tracking-widest mt-1">Manage your administrative identity</p>
+            </div>
+            <i class="fa-solid fa-user-gear absolute -right-4 -bottom-4 text-9xl opacity-10"></i>
+          </section>
+
+          <div class="glass-card rounded-[3rem] p-8 lg:p-12 shadow-2xl relative overflow-hidden">
+            <form method="POST" action="{% url 'class_head_profile' %}" class="space-y-10 relative z-10">
+              {% csrf_token %}
+
+              <div class="space-y-6">
+                <div class="flex items-center gap-3 border-b border-slate-200 dark:border-white/5 pb-4">
+                  <span class="w-1.5 h-8 bg-brand-500 rounded-full"></span>
+                  <h3 class="text-sm font-black dark:text-white uppercase tracking-widest">Personal Identification</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div class="space-y-1 group">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 group-focus-within:text-brand-500 transition-colors">Legal Name</label>
+                    <input type="text" name="name" value="{{ class_head.class_head }}" class="input-field" placeholder="Enter Full Name">
+                  </div>
+                  <div class="space-y-1 group">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 group-focus-within:text-brand-500 transition-colors">Registry Password</label>
+                    <input type="password" name="password" value="{{ class_head.password }}" class="input-field" 
+                           onfocus="this.type='text'" onblur="this.type='password'" placeholder="Security Key">
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-6">
+                <div class="flex items-center gap-3 border-b border-slate-200 dark:border-white/5 pb-4">
+                  <span class="w-1.5 h-8 bg-accent-fuchsia rounded-full"></span>
+                  <h3 class="text-sm font-black dark:text-white uppercase tracking-widest">Institution Metadata</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div class="p-5 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Email</p>
+                    <p class="text-xs font-bold text-brand-600 dark:text-brand-400 truncate">{{ class_head.email }}</p>
+                  </div>
+                  <div class="p-5 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Assigned Class</p>
+                    <p class="text-xs font-bold text-accent-fuchsia truncate">{{ class_head.class_name }}</p>
+                  </div>
+                  <div class="p-5 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Privilege Level</p>
+                    <p class="text-xs font-bold text-emerald-500 uppercase">Class Head</p>
+                  </div>
+                  <div class="p-5 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Institution</p>
+                    <p class="text-xs font-bold text-indigo-500 truncate">{{ institution_name }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-8 border-t border-slate-200 dark:border-white/5 flex flex-col sm:flex-row justify-between gap-4">
+                <a href="{% url 'class_head_dashboard' %}" class="px-8 py-4 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 rounded-2xl font-black text-[11px] uppercase tracking-widest text-center hover:bg-slate-200 dark:hover:bg-white/10 transition-all border border-slate-200 dark:border-white/5">
+                  Abort Changes
+                </a>
+                <button type="submit" class="px-10 py-4 bg-brand-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] shadow-xl hover:bg-brand-700 hover:-translate-y-0.5 transition-all shadow-brand-500/20">
+                  Update Identity Profile
+                </button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Spotlight Movement
+    document.addEventListener('mousemove', (e) => {
+      const spotlight = document.getElementById('spotlight');
+      spotlight.style.setProperty('--x', `${e.clientX}px`);
+      spotlight.style.setProperty('--y', `${e.clientY}px`);
+    });
+
+    // Sidebar Toggle
+    const hamburgerButton = document.getElementById('hamburger-button');
+    const sidebar = document.getElementById('sidebar');
+    hamburgerButton.addEventListener('click', () => {
+      sidebar.classList.toggle('-translate-x-full');
+    });
+
+    // Theme Switch
+    const themeBtn = document.getElementById('theme-switch');
+    const themeIcon = document.getElementById('theme-icon');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.theme = isDark ? 'dark' : 'light';
+      themeIcon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-brand-600';
+    });
+  </script>
+</body>
+</html>

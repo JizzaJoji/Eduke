@@ -1,0 +1,350 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eduke | Performance Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa',
+                            500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95',
+                        },
+                        accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b', emerald: '#10b981' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; overflow: hidden; }
+        .dark body { background-color: #020617; }
+
+        #spotlight {
+            position: fixed; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.12) 0%, transparent 35%);
+            z-index: 1;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-sidebar { background: #0a0a14; border-right: 1px solid rgba(255, 255, 255, 0.05); }
+        
+        .stat-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #8b5cf633; border-radius: 10px; }
+    </style>
+</head>
+
+<body class="antialiased">
+    <div id="spotlight"></div>
+
+    <div class="relative z-10 flex h-screen p-0 lg:p-6 gap-0 lg:gap-6 overflow-hidden">
+
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 ease-in-out h-full">
+            <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden border border-white/10">
+                
+                <div class="p-8 pb-4 shrink-0 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-fuchsia flex items-center justify-center shadow-lg">
+                        <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6 object-contain">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white tracking-tighter uppercase leading-none">Eduke<span class="text-accent-fuchsia">.</span></h2>
+                        <p class="text-[9px] font-black text-brand-400 uppercase tracking-[0.4em] mt-1">Command</p>
+                    </div>
+                </div>
+
+                <nav class="flex-grow px-4 space-y-2 overflow-y-auto custom-scroll py-8">
+                    <p class="px-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] mb-4">Operations</p>
+                    
+                    <a href="{% url 'class_head_dashboard' %}" class="flex items-center gap-3 px-6 py-3.5 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-table-columns"></i>
+                        <span class="font-bold text-sm">Dashboard</span>
+                    </a>
+
+                    <a href="{% url 'class_head_students' %}" class=" flex items-center gap-3 px-6 py-3.5 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <span class="font-bold text-sm">Your Class</span>
+                    </a>
+
+                    <a href="#" class="relative flex items-center gap-3 px-6 py-3.5 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-white shadow-lg shadow-brand-500/5 group">
+                        <span class="absolute left-2 w-1 h-4 bg-brand-500 rounded-full shadow-[0_0_10px_#8b5cf6]"></span>
+                                                <i class="fa-solid fa-user-group"></i>
+                        <span class="font-bold text-sm">Students</span>
+                    </a>
+
+                    <a href="{% url 'class_head_chat' %}" class="flex items-center gap-3 px-6 py-3.5 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-comments"></i>
+                        <span class="font-bold text-sm">Eduke Chat</span>
+                    </a>
+                </nav>
+
+                <div class="p-4 mt-auto">
+                    <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] p-4">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-black text-white text-xs">
+                                {{ class_head_name|slice:":1" }}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-black text-white truncate">{{ class_head_name }}</p>
+                                <p class="text-[9px] font-bold text-slate-500 uppercase">Class Head</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'logout' %}" class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all duration-300">
+                            <span class="text-[9px] font-black uppercase tracking-widest">Logout</span>
+                            <i class="fa-solid fa-power-off text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="h-20 flex items-center justify-between px-8 shrink-0">
+                <div class="flex items-center gap-4">
+                    <button id="hamburger-button" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl glass-card text-brand-600">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                    <h1 class="text-xl font-black dark:text-white uppercase tracking-tight">Performance <span class="text-brand-500">Analytics</span></h1>
+                </div>
+                <button id="theme-switch" class="w-12 h-12 rounded-2xl glass-card flex items-center justify-center text-brand-600 dark:text-amber-400">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </header>
+
+            <div id="content-wrapper" class="flex-1 overflow-y-auto px-4 lg:px-8 pb-10 space-y-6 custom-scroll">
+                
+                <div class="glass-card rounded-[2.5rem] p-8 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
+                    <div class="flex items-center gap-6 relative z-10">
+                        <div class="w-20 h-20 rounded-[2rem] bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-3xl font-black text-white shadow-xl">
+                            {{ student.name|slice:":1" }}
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-brand-500 uppercase tracking-[0.3em] mb-1">Active Subject Profile</p>
+                            <h2 class="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">{{ student.name }}</h2>
+                            <p class="text-sm font-bold text-slate-400 tracking-tight">{{ student.email }} • <span class="text-brand-500">Roll #{{ student.roll_no }}</span></p>
+                        </div>
+                    </div>
+                    
+                    <form method="GET" class="relative z-10 w-full md:w-auto">
+                        <select name="subject_id" id="subject-select" onchange="this.form.submit()"
+                            class="w-full md:w-64 pl-5 pr-10 py-4 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-black uppercase tracking-widest focus:outline-none focus:ring-4 focus:ring-brand-500/10 appearance-none cursor-pointer">
+                            <option value="" selected hidden>Select Subject Protocol</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.id }}" {% if subject.id == selected_subject_id %}selected{% endif %}>{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    <i class="fa-solid fa-graduation-cap absolute -right-6 -bottom-6 text-9xl opacity-[0.03] dark:opacity-[0.05]"></i>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    <div class="stat-card glass-card p-8 rounded-[2.5rem] text-center border-b-4 border-brand-500">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-500/10 flex items-center justify-center text-brand-600 mx-auto mb-4">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Marks Integrity</h3>
+                        <p class="text-4xl font-black text-brand-600 tracking-tighter">{{ evaluations.marks_percentage|default:"--" }}%</p>
+                    </div>
+                    <div class="stat-card glass-card p-8 rounded-[2.5rem] text-center border-b-4 border-blue-500">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-600 mx-auto mb-4">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Attendance Ratio</h3>
+                        <p class="text-4xl font-black text-blue-600 tracking-tighter">{{ evaluations.attendance_percentage|default:"--" }}%</p>
+                    </div>
+                    <div class="stat-card glass-card p-8 rounded-[2.5rem] text-center border-b-4 border-emerald-500">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 mx-auto mb-4">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Quiz Efficiency</h3>
+                        <p class="text-4xl font-black text-emerald-600 tracking-tighter">{{ quiz_percentage }}%</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    {% for label, val in evaluations.items %}
+                        {% if "rating" in label %}
+                        <div class="glass-card p-6 rounded-3xl border-l-4 border-brand-400/30">
+<p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ label|cut:"_rating" }}</p>                            <div class="flex items-end justify-between">
+                                <span class="text-2xl font-black text-slate-800 dark:text-white">{{ val|default:"0" }}</span>
+                                <span class="text-[10px] font-bold text-brand-500">Score / 10</span>
+                            </div>
+                            <div class="w-full bg-slate-100 dark:bg-white/5 h-1.5 rounded-full mt-3 overflow-hidden">
+                                <div class="bg-brand-500 h-full rounded-full" style="width: calc({{ val|default:0 }} * 10%)"></div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="xl:col-span-2 glass-card rounded-[2.5rem] p-8">
+                        <div class="flex items-center justify-between mb-8">
+                            <h3 class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-widest">Performance Curve</h3>
+                            <button onclick="printReport()" class="text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-brand-500 hover:text-white transition-all">
+                                <i class="fa-solid fa-print mr-2"></i> Print Dossier
+                            </button>
+                        </div>
+                        <div class="h-80 w-full">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-[2.5rem] p-8 flex flex-col justify-between bg-gradient-to-br from-white/80 to-brand-50/30 dark:from-slate-900/80 dark:to-brand-900/10">
+                        <div>
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg">
+                                    <i class="fa-solid fa-brain"></i>
+                                </div>
+                                <h3 class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-widest">Predictive AI</h3>
+                            </div>
+                            <p class="text-xs font-bold text-slate-500 leading-relaxed mb-6">Based on recursive behavioral data and current academic velocity, the system forecasts the final outcome.</p>
+                            
+                            <div id="prediction-result" class="hidden animate-in zoom-in-95 duration-500">
+                                <div class="p-6 rounded-[2rem] bg-brand-600 text-white shadow-xl shadow-brand-500/20">
+                                    <p class="text-[9px] font-black uppercase tracking-widest opacity-80 mb-1">Forecasted Grade</p>
+                                    <p class="text-4xl font-black tracking-tighter" id="predicted-marks">--%</p>
+                                    <p class="text-[10px] font-bold mt-4 italic">Subject Identity verified</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="predict-btn" class="w-full mt-6 py-5 bg-slate-900 dark:bg-brand-600 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl hover:scale-[1.02] transition-all">
+                            Run Analysis
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    
+    <script>
+        // Spotlight Effect
+        document.addEventListener('mousemove', e => {
+            const spotlight = document.getElementById('spotlight');
+            spotlight.style.setProperty('--x', `${e.clientX}px`);
+            spotlight.style.setProperty('--y', `${e.clientY}px`);
+        });
+
+        // Theme Toggle
+        const themeBtn = document.getElementById('theme-switch');
+        const themeIcon = document.getElementById('theme-icon');
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            if(chartInstance) updateChartTheme(isDark);
+        });
+
+        // Sidebar Toggle
+        document.getElementById('hamburger-button').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        });
+
+        // Chart Logic
+        let chartInstance = null;
+        function updateChart(data) {
+            const ctx = document.getElementById("performanceChart").getContext("2d");
+            if (chartInstance) chartInstance.destroy();
+
+            const isDark = document.documentElement.classList.contains('dark');
+
+            chartInstance = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: ["Marks", "Attendance", "Study", "Sleep", "Particip.", "Activity", "Quizzes"],
+                    datasets: [{
+                        label: "Efficiency %",
+                        data: data,
+                        backgroundColor: "#8b5cf690",
+                        hoverBackgroundColor: "#8b5cf6",
+                        borderRadius: 12,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 10 }, color: isDark ? '#94a3b8' : '#64748b' } },
+                        y: { beginAtZero: true, max: 100, grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }, ticks: { color: isDark ? '#94a3b8' : '#64748b' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // Prediction Logic
+        document.getElementById("predict-btn").addEventListener("click", function () {
+            let subId = document.getElementById("subject-select").value;
+            if(!subId) return alert("Select Subject Protocol First");
+
+            this.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Analyzing...';
+            
+            fetch(window.location.pathname + `?subject_id=${subId}`, {
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("predicted-marks").textContent = (data.predicted_marks || "N/A") + "%";
+                document.getElementById("prediction-result").classList.remove("hidden");
+                this.classList.add("hidden");
+            })
+            .catch(err => console.error(err));
+        });
+
+        // Print Report
+        function printReport() {
+            window.print();
+        }
+
+        // Initialize
+        document.addEventListener("DOMContentLoaded", () => {
+            const graphData = JSON.parse("{{ graph_data|escapejs }}") || [0,0,0,0,0,0,0];
+            updateChart(graphData);
+        });
+    </script>
+
+    <style type="text/css" media="print">
+        #sidebar, #theme-switch, #predict-btn, #hamburger-button, #spotlight { display: none !important; }
+        .glass-card { border: 1px solid #eee !important; box-shadow: none !important; background: white !important; }
+        body { background: white !important; overflow: visible !important; position: static !important; }
+        #content-wrapper { overflow: visible !important; height: auto !important; }
+    </style>
+</body>
+</html>

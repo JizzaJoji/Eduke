@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Eduke | Secure Messenger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+  <script>
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95' },
+            accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+    
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; position: fixed; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.01em; background-color: #f8fafc; }
+    .dark body { background-color: #020617; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    #spotlight {
+      position: fixed; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.12) 0%, transparent 40%);
+      z-index: 5;
+    }
+
+    .glass-sidebar { background: rgba(10, 10, 20, 0.95); backdrop-filter: blur(30px); border-right: 1px solid rgba(139, 92, 246, 0.1); }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .dark .glass-card { background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(255, 255, 255, 0.05); }
+
+    .nav-item-link { position: relative; transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+    .nav-item-link.active { color: #a78bfa !important; background: linear-gradient(90deg, rgba(139, 92, 246, 0.15) 0%, transparent 100%); }
+    .nav-item-link.active::before { content: ''; position: absolute; left: 0; top: 25%; height: 50%; width: 4px; background: #d946ef; box-shadow: 0 0 15px #d946ef; border-radius: 0 4px 4px 0; }
+
+    .custom-scroll::-webkit-scrollbar { width: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #8b5cf633; border-radius: 10px; }
+
+    /* Chat Physics */
+    .chat-bubble-out { border-radius: 20px 20px 4px 20px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); }
+    .chat-bubble-in { border-radius: 20px 20px 20px 4px; background: rgba(255,255,255,0.8); }
+    .dark .chat-bubble-in { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+  </style>
+</head>
+
+<body class="text-slate-900 dark:text-white">
+  <div id="spotlight"></div>
+
+  <div class="relative z-10 flex h-screen p-0 lg:p-6 gap-0 lg:gap-6 overflow-hidden">
+    
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 h-full shrink-0">
+            <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden">
+                
+                <div class="p-8 pb-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 bg-white/5 shadow-lg">
+                        <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white uppercase italic tracking-tighter">Eduke<span class="text-accent-fuchsia">.</span></h2>
+                        <p class="text-[8px] font-black text-brand-400 uppercase tracking-[0.3em]">Parent Portal</p>
+                    </div>
+                </div>
+
+                <nav class="flex-grow px-4 mt-6 space-y-6 overflow-y-auto custom-scroll py-4">
+                    
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Command</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'parent_dashboard' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                               
+                               <i class="fa-solid fa-layer-group text-base-400"></i>
+                                <span class="font-bold text-sm">Dashboard</span>
+                            </a>
+                            <a href="{% url 'parent_class' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-chalkboard"></i>
+                                <span class="font-bold text-sm">Your Class</span>
+                            </a>
+                            <a href="{% url 'parent_teacher_profile' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                                <span class="font-bold text-sm">Your Teacher</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Analytics</p>
+                        <div class="space-y-1">
+                        <a href="{% url 'parent_evaluation' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-square-poll-vertical text-brand-400"></i>
+                                <span class="font-bold text-sm">Evaluation</span>
+                            </a>
+                            <a href="{% url 'parent_student_performance' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-chart-line text-brand-400"></i>
+                                <span class="font-bold text-sm">Performance</span>
+                            </a>
+                            <a href="{% url 'parent_prediction' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-fire-flame-curved text-brand-400"></i>
+                        <span class="font-bold text-sm">Score Prediction</span>
+                    </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Comms</p>
+                        <div class="space-y-1">
+                          <a href="{% url 'parent_eduke_bot' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-robot"></i>
+                                <span class="font-bold text-sm">Eduke Bot</span>
+                            </a>
+                            <a href="#" class="flex items-center gap-4 px-6 py-3 rounded-xl bg-brand-500/10 border border-brand-500/20 text-white shadow-lg">
+                        <i class="fa-solid fa-comments text-brand-400"></i>
+                        <span class="font-bold text-sm">Eduke Chat</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">User</p>
+                        <div>
+                        <div class="space-y-1">
+                            <a href="{% url 'parent_profile' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-circle-user"></i>
+                                <span class="font-bold text-sm">Profile Settings</span>
+                            </a>
+                        </div>
+                    </div>
+                    </div>
+                </nav>
+
+                <div class="p-6">
+                    <a href="{% url 'logout' %}" class="flex items-center justify-between p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all font-black text-[10px] uppercase tracking-widest">
+                        <span>Terminate</span>
+                        <i class="fa-solid fa-power-off"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      
+      <header class="h-24 flex items-center justify-between px-8 shrink-0">
+        <div class="flex items-center gap-6">
+          <button id="hamburger-button" class="lg:hidden w-12 h-12 flex items-center justify-center rounded-2xl glass-card text-brand-600 shadow-lg"><i class="fas fa-bars"></i></button>
+          
+          <a href="{% url 'parent_chat' %}" class="flex items-center gap-3 px-4 py-2 rounded-xl glass-card border border-brand-500/20 hover:bg-brand-500 hover:text-white transition-all group">
+            <i class="fa-solid fa-chevron-left text-[10px] group-hover:-translate-x-1 transition-transform"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Registry</span>
+          </a>
+
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl border-2 border-brand-500/30 p-0.5">
+                <div class="w-full h-full rounded-xl flex items-center justify-center font-black text-white text-lg 
+                {% if selected_user_role == 'class_head' %} bg-slate-900 {% else %} bg-brand-600 {% endif %}">
+                    {{ selected_user_name|slice:":1"|upper }}
+                </div>
+            </div>
+            <div>
+                <h2 class="text-xl font-black text-slate-800 dark:text-white uppercase italic leading-none">{{ selected_user_name }}</h2>
+                <p class="text-[10px] font-bold text-brand-500 uppercase tracking-widest mt-1 flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                    {% if selected_user_role == 'class_head' %} Class_Head_Node {% else %} Subject_Head_Node {% endif %}
+                </p>
+            </div>
+          </div>
+        </div>
+        
+        <button id="theme-switch" class="w-12 h-12 rounded-2xl glass-card flex items-center justify-center hover:scale-110 transition-transform">
+          <i id="theme-icon" class="fa-solid fa-moon text-brand-600 text-lg"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 flex flex-col px-4 lg:px-8 pb-8 min-h-0">
+        <div class="glass-card flex-1 flex flex-col rounded-[3.5rem] shadow-2xl overflow-hidden border border-white/40">
+          
+          <div id="message-container" class="flex-1 overflow-y-auto p-8 space-y-6 custom-scroll">
+            {% for message in messages %}
+                <div class="flex {% if message.1 == logged_in_user_id %} justify-end {% else %} justify-start {% endif %}">
+                    <div class="max-w-[70%] group">
+                        <div class="{% if message.1 == logged_in_user_id %} chat-bubble-out text-white shadow-brand-500/20 {% else %} chat-bubble-in text-slate-800 dark:text-slate-200 shadow-sm {% endif %} px-5 py-3 shadow-xl">
+                            <p class="text-sm font-medium leading-relaxed">{{ message.0 }}</p>
+                        </div>
+                        <p class="text-[9px] mono font-black uppercase text-slate-400 mt-2 px-1 tracking-widest {% if message.1 == logged_in_user_id %} text-right {% endif %}">
+                            {{ message.3|date:"H:i" }} // SECURE_SYNC
+                        </p>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="h-full flex flex-col items-center justify-center opacity-20 select-none">
+                    <i class="fa-solid fa-comment-slash text-6xl mb-4"></i>
+                    <p class="mono text-xs font-black uppercase tracking-[0.5em]">Encryption_Active_Start_Comms</p>
+                </div>
+            {% endfor %}
+          </div>
+
+          <div class="p-6 bg-white/30 dark:bg-black/20 backdrop-blur-md border-t border-white/20">
+            <form id="messageForm" action="" method="POST" class="relative group">
+                {% csrf_token %}
+                <textarea name="message" id="student-message" placeholder="Command_Input: Type message..." required rows="1" 
+                class="w-full bg-white dark:bg-slate-900/50 border-2 border-slate-200 dark:border-white/10 rounded-[2rem] py-4 pl-6 pr-20 text-sm font-bold focus:border-brand-500 focus:ring-0 transition-all shadow-inner outline-none resize-none"></textarea>
+                
+                <button type="submit" class="absolute right-2 top-2 bottom-2 px-6 rounded-full bg-slate-900 dark:bg-brand-600 text-white hover:scale-105 transition-all shadow-lg active:scale-95">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </form>
+            <p class="text-center text-[8px] mono text-slate-400 uppercase tracking-[0.4em] mt-3">Registry Node: E2EE_v2.0_SYNC</p>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Spotlight Effect
+    window.addEventListener('mousemove', e => {
+      document.getElementById('spotlight').style.setProperty('--x', `${e.clientX}px`);
+      document.getElementById('spotlight').style.setProperty('--y', `${e.clientY}px`);
+    });
+
+    // Auto-scroll to bottom
+    const msgContainer = document.getElementById('message-container');
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+
+    // Sidebar
+    const hamBtn = document.getElementById('hamburger-button');
+    const sidebar = document.getElementById('sidebar');
+    const closeBtn = document.getElementById('close-sidebar');
+    hamBtn.addEventListener('click', () => sidebar.classList.remove('-translate-x-full'));
+    closeBtn.addEventListener('click', () => sidebar.classList.add('-translate-x-full'));
+
+    // Theme Switch
+    document.getElementById('theme-switch').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.theme = isDark ? 'dark' : 'light';
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-yellow-400 text-lg' : 'fa-solid fa-moon text-brand-600 text-lg';
+    });
+  </script>
+</body>
+</html>

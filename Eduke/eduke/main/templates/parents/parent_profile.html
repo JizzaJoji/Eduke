@@ -1,0 +1,318 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eduke | Parent Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95' },
+                        accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b', emerald: '#10b981' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; position: fixed; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .dark body { background-color: #020617; }
+
+        #spotlight {
+            position: fixed; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.15) 0%, transparent 45%);
+            z-index: 1;
+        }
+
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4; z-index: 0; animation: float 20s infinite alternate; }
+        @keyframes float { 0% { transform: translate(0, 0); } 100% { transform: translate(100px, 50px); } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-sidebar {
+            background: rgba(10, 10, 20, 0.98);
+            backdrop-filter: blur(40px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .input-premium {
+            width: 100%; padding: 0.85rem 1.25rem; border-radius: 1.25rem;
+            background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(0,0,0,0.05);
+            font-weight: 700; outline: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .input-premium { background: rgba(30, 41, 59, 0.5); border-color: rgba(255,255,255,0.1); color: white; }
+        .input-premium:focus { border-color: #8b5cf6; box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1); transform: translateY(-2px); }
+
+        .metadata-tag {
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            border-radius: 1rem;
+            padding: 0.75rem 1.25rem;
+            font-weight: 800;
+            color: #7c3aed;
+        }
+        .dark .metadata-tag { background: rgba(139, 92, 246, 0.05); border-color: rgba(255, 255, 255, 0.05); color: #a78bfa; }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+    </style>
+</head>
+
+<body class="antialiased">
+    <div id="spotlight"></div>
+    <div class="orb w-96 h-96 bg-brand-500/10 top-0 left-0"></div>
+
+    <div class="relative z-10 flex h-screen overflow-hidden lg:p-6">
+        
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 h-full shrink-0">
+            <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden">
+                
+                <div class="p-8 pb-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 bg-white/5 shadow-lg">
+                        <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white uppercase italic tracking-tighter">Eduke<span class="text-accent-fuchsia">.</span></h2>
+                        <p class="text-[8px] font-black text-brand-400 uppercase tracking-[0.3em]">Parent Portal</p>
+                    </div>
+                </div>
+
+                <nav class="flex-grow px-4 mt-6 space-y-6 overflow-y-auto custom-scroll py-4">
+                    
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Command</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'parent_dashboard' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                               
+                               <i class="fa-solid fa-layer-group text-base-400"></i>
+                                <span class="font-bold text-sm">Dashboard</span>
+                            </a>
+                            <a href="{% url 'parent_class' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-chalkboard"></i>
+                                <span class="font-bold text-sm">Your Class</span>
+                            </a>
+                            <a href="{% url 'parent_teacher_profile' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                                <span class="font-bold text-sm">Your Teacher</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Analytics</p>
+                        <div class="space-y-1">
+                        <a href="{% url 'parent_evaluation' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-square-poll-vertical text-brand-400"></i>
+                                <span class="font-bold text-sm">Evaluation</span>
+                            </a>
+                            <a href="{% url 'parent_student_performance' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-chart-line text-brand-400"></i>
+                                <span class="font-bold text-sm">Performance</span>
+                            </a>
+                            <a href="{% url 'parent_prediction' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-fire-flame-curved text-brand-400"></i>
+                        <span class="font-bold text-sm">Score Prediction</span>
+                    </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">Comms</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'parent_eduke_bot' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                                <i class="fa-solid fa-robot"></i>
+                                <span class="font-bold text-sm">Eduke Bot</span>
+                            </a>
+                            <a href="{% url 'parent_chat' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-comments text-brand-400"></i>
+                        <span class="font-bold text-sm">Eduke Chat</span>
+                            </a>
+                            
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-3">User</p>
+                        <div>
+                        <div class="space-y-1">
+                          <a href="#" class="flex items-center gap-4 px-6 py-3 rounded-xl bg-brand-500/10 border border-brand-500/20 text-white shadow-lg">
+                                <i class="fa-solid fa-circle-user text-brand-400"></i>
+                                <span class="font-bold text-sm">Profile Settings</span>
+                            </a>
+                        </div>
+                    </div>
+                    </div>
+                </nav>
+
+                <div class="p-6">
+                    <a href="{% url 'logout' %}" class="flex items-center justify-between p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all font-black text-[10px] uppercase tracking-widest">
+                        <span>Terminate</span>
+                        <i class="fa-solid fa-power-off"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+            <header class="h-20 flex items-center justify-between px-8 shrink-0 relative z-20">
+                <div class="flex items-center gap-4">
+                    <button id="hamburger-button" class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl glass-card text-brand-600">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                    <h1 class="text-xl font-black dark:text-white uppercase tracking-tighter leading-none">Security <span class="text-brand-500 italic">Registry</span></h1>
+                </div>
+                <button id="theme-switch" class="w-12 h-12 glass-card rounded-2xl flex items-center justify-center text-brand-600 dark:text-amber-400 hover:scale-110 transition-transform shadow-lg">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </header>
+
+            <div id="content-wrapper" class="flex-1 overflow-y-auto px-4 lg:px-10 pb-12 space-y-10 custom-scroll relative z-10">
+                
+                <section class="p-12 rounded-[3.5rem] bg-gradient-to-br from-indigo-600 via-brand-700 to-fuchsia-900 text-white shadow-2xl relative overflow-hidden group">
+                    <div class="relative z-10 text-center">
+                        <div class="w-24 h-24 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl">
+                            <i class="fa-solid fa-circle-user text-4xl"></i>
+                        </div>
+                        <h2 class="text-4xl font-black uppercase italic tracking-tighter leading-none mb-2">Operator Identity</h2>
+                        <p class="text-brand-100 font-bold uppercase text-[10px] tracking-[0.4em]">Registry Modification Protocol</p>
+                    </div>
+                </section>
+
+                <div class="max-w-5xl mx-auto w-full">
+                    <div class="glass-card rounded-[3.5rem] p-8 lg:p-12 shadow-2xl relative overflow-hidden">
+                        
+                        <form method="POST" class="space-y-12">
+                            {% csrf_token %}
+
+                            <div>
+                                <div class="flex items-center gap-4 mb-8">
+                                    <h3 class="text-xs font-black text-brand-500 uppercase tracking-[0.3em]">Access Credentials</h3>
+                                    <div class="h-px flex-1 bg-brand-500/10"></div>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Legal Name</label>
+                                        <input type="text" name="parent_name" value="{{ parent_name }}" placeholder="Add Your Name" class="input-premium">
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">System Email</label>
+                                        <input type="email" name="parent_email" value="{{ parent_email }}" placeholder="Add Your Email" class="input-premium">
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Credential (Password)</label>
+                                        <input type="password" name="password" value="{{ password }}" class="input-premium" onfocus="this.type='text'" onblur="this.type='password'">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-brand-500/5 dark:bg-white/5 rounded-[2.5rem] p-10 border border-brand-500/10">
+                                <div class="flex items-center gap-4 mb-10">
+                                    <h3 class="text-xs font-black text-indigo-500 uppercase tracking-[0.3em]">Linked Student Metadata</h3>
+                                    <div class="h-px flex-1 bg-indigo-500/10"></div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-10">
+                                    <div class="space-y-3">
+                                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-2">Assigned Student</p>
+                                        <div class="metadata-tag flex items-center gap-4">
+                                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-600"><i class="fa-solid fa-graduation-cap"></i></div>
+                                            <span class="text-lg">{{ student_name }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-2">Registry Index</p>
+                                        <div class="metadata-tag flex items-center gap-4">
+                                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-600"><i class="fa-solid fa-hashtag"></i></div>
+                                            <span class="text-lg">{{ student_roll_no }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-2">Division Node</p>
+                                        <div class="metadata-tag flex items-center gap-4">
+                                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-600"><i class="fa-solid fa-network-wired"></i></div>
+                                            <span class="text-lg uppercase">{{ class_name }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-2">Assigned Faculty Head</p>
+                                        <div class="metadata-tag flex items-center gap-4">
+                                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-600"><i class="fa-solid fa-user-tie"></i></div>
+                                            <div class="flex flex-col">
+                                                <span class="text-md leading-none">{{ teacher_name }}</span>
+                                                <span class="text-[10px] opacity-60 font-bold mt-1">{{ teacher_email }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+                                <a href="{% url 'parent_dashboard' %}" class="w-full sm:w-auto px-8 py-5 border-2 border-rose-500/30 text-rose-500 font-black text-xs uppercase tracking-widest rounded-2xl hover:bg-rose-500 hover:text-white transition-all text-center group">
+                                    <i class="fa-solid fa-chevron-left mr-2 group-hover:-translate-x-1 transition-transform"></i> Terminate Protocol
+                                </a>
+                                <button type="submit" class="w-full sm:w-auto px-12 py-5 bg-brand-600 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] shadow-2xl shadow-brand-500/30 hover:-translate-y-1 active:scale-95 transition-all text-center">
+                                    Apply Configuration Change
+                                </button>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    
+
+    <script>
+        document.addEventListener('mousemove', (e) => {
+            const spotlight = document.getElementById('spotlight');
+            spotlight.style.setProperty('--x', `${e.clientX}px`);
+            spotlight.style.setProperty('--y', `${e.clientY}px`);
+        });
+
+        const themeBtn = document.getElementById('theme-switch');
+        const themeIcon = document.getElementById('theme-icon');
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            themeIcon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-brand-600';
+        });
+
+        document.getElementById('hamburger-button').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        });
+    </script>
+</body>
+</html>

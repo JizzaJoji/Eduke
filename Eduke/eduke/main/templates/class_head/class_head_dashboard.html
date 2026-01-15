@@ -1,0 +1,232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eduke | Class Head Command</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+    <script>
+        // Dark Mode Logic
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95' },
+                        accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body { font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; }
+
+        /* Custom Spotlight */
+        #spotlight {
+            position: fixed; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.12) 0%, transparent 40%);
+            z-index: 1;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-sidebar {
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(30px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #8b5cf633; border-radius: 10px; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .float-icon { animation: float 4s ease-in-out infinite; }
+    </style>
+</head>
+
+<body class="bg-[#f8fafc] dark:bg-[#020617] antialiased transition-colors duration-500">
+    <div id="spotlight"></div>
+
+    <div class="relative z-10 flex h-screen p-0 lg:p-6 gap-0 lg:gap-6">
+        
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 h-full">
+            <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden border border-white/10">
+                
+                <div class="p-8 pb-4 shrink-0 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-fuchsia flex items-center justify-center shadow-lg shadow-brand-500/20">
+                        <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6 object-contain">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white tracking-tighter uppercase">Eduke<span class="text-accent-fuchsia">.</span></h2>
+                        <p class="text-[8px] font-black text-brand-400 uppercase tracking-[0.3em]">Command</p>
+                    </div>
+                </div>
+
+                <nav class="flex-grow px-4 space-y-2 overflow-y-auto custom-scroll py-6">
+                    <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-4">Navigation</p>
+                    
+<a href="#" class="relative flex items-center gap-3 px-6 py-3.5 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-white shadow-lg shadow-brand-500/5 group">
+                        <span class="absolute left-2 w-1 h-4 bg-brand-500 rounded-full shadow-[0_0_10px_#8b5cf6]"></span>
+                                               <i class="fa-solid fa-layer-group text-brand-400"></i>
+                        <span class="font-bold text-sm">Dashboard</span>
+                    </a>
+
+                    <a href="{% url 'class_head_class' %}" class="flex items-center gap-3 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-chalkboard"></i>
+                        <span class="font-bold text-sm">Your Class</span>
+                    </a>
+
+                    <a href="{% url 'class_head_students' %}" class="flex items-center gap-3 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-user-group"></i>
+                        <span class="font-bold text-sm">Students</span>
+                    </a>
+
+                    <a href="{% url 'class_head_chat' %}" class="flex items-center gap-3 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="fa-solid fa-comments"></i>
+                        <span class="font-bold text-sm">Eduke Chat</span>
+                    </a>
+                </nav>
+
+                <div class="p-4 mt-auto">
+                    <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] p-4">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-black text-white text-xs">
+                                {{ class_details.2|slice:":1" }}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-black text-white truncate">{{ class_details.2 }}</p>
+                                <p class="text-[9px] font-bold text-slate-500 uppercase">Class Head</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'logout' %}" class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all duration-300">
+                            <span class="text-[9px] font-black uppercase tracking-widest">Logout</span>
+                            <i class="fa-solid fa-power-off text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
+            
+            <header class="h-20 flex items-center justify-between px-8 shrink-0">
+                <div class="flex items-center gap-4">
+                    <button id="hamburger-button" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl glass-card text-brand-500">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                    <h1 class="text-xl font-black dark:text-white uppercase tracking-tighter">Command <span class="text-brand-500 italic">Center</span></h1>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <button id="theme-switch" class="w-10 h-10 rounded-xl glass-card flex items-center justify-center hover:scale-110 transition-all text-brand-600 dark:text-amber-400">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div id="content-scroll-container" class="flex-1 overflow-y-auto px-4 lg:px-8 pb-10 space-y-8 custom-scroll">
+                
+                <section class="p-10 rounded-[3rem] bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-900 text-white shadow-2xl relative overflow-hidden">
+                    <div class="relative z-10">
+                        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-[0.2em] mb-4 inline-block">Session Active</span>
+                        <h2 class="text-4xl font-black uppercase italic tracking-tighter leading-none">Welcome, {{ class_details.2 }}</h2>
+                        <p class="text-brand-200 font-bold mt-2 opacity-80 uppercase tracking-widest text-xs">Assigned Unit: {{ class_details.0 }}</p>
+                    </div>
+                    <i class="fa-solid fa-user-tie absolute -right-8 -bottom-8 text-[12rem] opacity-10 -rotate-12"></i>
+                </section>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <a href="{% url 'class_head_class' %}" class="group glass-card rounded-[2.5rem] p-8 flex items-center justify-between hover:border-brand-500/50 hover:shadow-2xl hover:shadow-brand-500/10 overflow-hidden relative">
+                        <div class="relative z-10">
+                            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">Operational Unit</h3>
+                            <p class="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tighter">{{ class_details.0 }}</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-[10px] font-black text-brand-500 uppercase">Manage Unit <i class="fa-solid fa-arrow-right group-hover:translate-x-2 transition-transform"></i></span>
+                        </div>
+                        <img src="{% static 'main/images/your_class.png' %}" class="w-32 h-32 object-contain float-icon group-hover:scale-110 transition-transform duration-500 opacity-80 group-hover:opacity-100">
+                    </a>
+
+                    <a href="{% url 'class_head_students' %}" class="group glass-card rounded-[2.5rem] p-8 flex items-center justify-between hover:border-accent-fuchsia/50 hover:shadow-2xl hover:shadow-accent-fuchsia/10 overflow-hidden relative">
+                        <div class="relative z-10">
+                            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">Human Capital</h3>
+                            <p class="text-4xl font-black text-slate-800 dark:text-white uppercase tracking-tighter">{{ student_count }} <span class="text-xs text-slate-400">Students</span></p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-[10px] font-black text-accent-fuchsia uppercase">View Registry <i class="fa-solid fa-arrow-right group-hover:translate-x-2 transition-transform"></i></span>
+                        </div>
+                        <img src="{% static 'main/images/student.png' %}" class="w-32 h-32 object-contain float-icon group-hover:scale-110 transition-transform duration-500 opacity-80 group-hover:opacity-100">
+                    </a>
+
+                    <a href="{% url 'class_head_chat' %}" class="group glass-card rounded-[2.5rem] p-8 flex items-center justify-between hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/10 overflow-hidden relative">
+                        <div class="relative z-10">
+                            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">Internal Comms</h3>
+                            <p class="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tighter">Eduke Chat</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-[10px] font-black text-indigo-500 uppercase">Start Protocol <i class="fa-solid fa-arrow-right group-hover:translate-x-2 transition-transform"></i></span>
+                        </div>
+                        <img src="{% static 'main/images/chat.png' %}" class="w-32 h-32 object-contain float-icon group-hover:scale-110 transition-transform duration-500 opacity-80 group-hover:opacity-100">
+                    </a>
+
+                    <a href="{% url 'class_head_profile' %}" class="group glass-card rounded-[2.5rem] p-8 flex items-center justify-between hover:border-amber-500/50 hover:shadow-2xl hover:shadow-amber-500/10 overflow-hidden relative">
+                        <div class="relative z-10">
+                            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">User Identity</h3>
+                            <p class="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tighter">Head Profile</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-[10px] font-black text-amber-500 uppercase">View Credentials <i class="fa-solid fa-arrow-right group-hover:translate-x-2 transition-transform"></i></span>
+                        </div>
+                        <img src="{% static 'main/images/profile.png' %}" class="w-32 h-32 object-contain float-icon group-hover:scale-110 transition-transform duration-500 opacity-80 group-hover:opacity-100">
+                    </a>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Spotlight Movement
+        document.addEventListener('mousemove', (e) => {
+            document.getElementById('spotlight').style.setProperty('--x', `${e.clientX}px`);
+            document.getElementById('spotlight').style.setProperty('--y', `${e.clientY}px`);
+        });
+
+        // Theme Switcher
+        const themeBtn = document.getElementById('theme-switch');
+        const themeIcon = document.getElementById('theme-icon');
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        });
+
+        // Sidebar Toggle
+        const hamBtn = document.getElementById('hamburger-button');
+        const sidebar = document.getElementById('sidebar');
+        hamBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+    </script>
+</body>
+</html>

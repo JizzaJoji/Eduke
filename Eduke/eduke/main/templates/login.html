@@ -1,0 +1,228 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth overflow-hidden">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Gateway | Eduke</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" href="{% static 'main/images/logobase_white.png' %}">
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
+    <!-- Tailwind Config (MATCHED) -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            accent: '#00f2ff'
+                        }
+                    },
+                    animation: {
+                        'tilt': 'tilt 10s infinite linear',
+                        'float': 'float 5s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        tilt: {
+                            '0%,50%,100%': { transform: 'rotate(0deg)' },
+                            '25%': { transform: 'rotate(0.8deg)' },
+                            '75%': { transform: 'rotate(-0.8deg)' }
+                        },
+                        float: {
+                            '0%,100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Core Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(-45deg, #f0f2f5, #e0e7ff, #ede9fe, #dcfce7);
+            background-size: 300% 300%;
+            animation: gradient-shift 12s ease infinite;
+            overflow: hidden;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        .super-glass {
+            background: rgba(255,255,255,0.45);
+            backdrop-filter: blur(25px) saturate(200%);
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,.15);
+        }
+
+        .blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: .45;
+            z-index: -1;
+        }
+
+        .blob-1 { background:#8b5cf6; top:-10%; left:-10%; animation: float 10s infinite; }
+        .blob-2 { background:#00f2ff; bottom:-10%; right:-10%; animation: float 8s infinite reverse; }
+
+        .error-shake { animation: shake .5s both; }
+
+        @keyframes shake {
+            10%,90%{transform:translateX(-1px)}
+            20%,80%{transform:translateX(2px)}
+            30%,50%,70%{transform:translateX(-4px)}
+            40%,60%{transform:translateX(4px)}
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center">
+
+<!-- Background Blobs -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="container max-w-5xl px-6 z-10">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+        <!-- LEFT INFO -->
+        <div class="hidden lg:block space-y-8" data-aos="fade-up">
+            <h1 class="text-6xl font-black tracking-tight">
+                Admin<br>
+                <span class="text-brand-600">Intelligence</span><br>
+                Gateway
+            </h1>
+            <p class="text-slate-500 max-w-md">
+                Secure institutional access with encrypted authentication and OTP verification.
+            </p>
+        </div>
+
+        <!-- AUTH CARD -->
+        <div class="flex justify-center lg:justify-end">
+            <div class="w-full max-w-[460px] super-glass rounded-[4rem] p-12 animate-tilt relative">
+
+                <!-- DJANGO MESSAGES -->
+                {% if messages %}
+                <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-[90%] z-50">
+                    {% for message in messages %}
+                    <div class="error-shake bg-red-500 text-white text-xs font-bold py-4 px-6 rounded-2xl shadow-lg">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- LOGIN -->
+                <div id="login-form">
+                    <header class="text-center mb-10">
+                        <div class="w-20 h-20 bg-gradient-to-br from-brand-600 to-brand-500 rounded-[2rem]
+                                    flex items-center justify-center shadow-xl mx-auto mb-6 animate-float">
+                            <i class="fas fa-user-shield text-white text-3xl"></i>
+                        </div>
+                        <h2 class="text-4xl font-black">Admin Login</h2>
+                        <p class="mono text-[10px] tracking-widest uppercase text-slate-500 mt-2">
+                            Secure Access
+                        </p>
+                    </header>
+
+                    <form method="POST" class="space-y-6">
+                        {% csrf_token %}
+                        {{ form.email }}
+                        {{ form.password }}
+
+                        <button type="submit"
+                            class="w-full bg-slate-900 text-white py-4 rounded-[2rem] font-black
+                                   hover:scale-[1.02] transition-all">
+                            INITIATE SESSION
+                        </button>
+                    </form>
+
+                    <div class="mt-6 text-center">
+                        <a href="#" id="forgot-password-link"
+                           class="text-xs uppercase tracking-widest font-bold text-slate-500 hover:text-brand-600">
+                            Forgot Password?
+                        </a>
+                    </div>
+                </div>
+
+                <!-- FORGOT PASSWORD -->
+                <div id="forgot-password-form" class="hidden">
+                    <h3 class="text-3xl font-black text-center mb-6">Reset Access</h3>
+                    <form id="forgot-password-form-submit">
+                        {% csrf_token %}
+                        <input type="email" id="forgot-email" required
+                            class="w-full bg-white/60 border py-4 px-6 rounded-[2rem] mono mb-6"
+                            placeholder="EMAIL">
+                        <button class="w-full bg-brand-600 text-white py-4 rounded-[2rem] font-black">
+                            SEND OTP
+                        </button>
+                    </form>
+                    <a href="#" id="back-to-login" class="block text-center mt-6 text-sm">Back</a>
+                </div>
+
+                <!-- OTP -->
+                <div id="otp-verification-form" class="hidden">
+                    <h3 class="text-3xl font-black text-center mb-6">Verify OTP</h3>
+                    <input type="hidden" id="otp-email">
+                    <form id="otp-verification-form-submit">
+                        {% csrf_token %}
+                        <input type="text" id="otp"
+                            class="w-full bg-white/60 border py-4 px-6 rounded-[2rem] mono mb-6"
+                            placeholder="OTP">
+                        <button class="w-full bg-brand-600 text-white py-4 rounded-[2rem] font-black">
+                            VERIFY
+                        </button>
+                    </form>
+                    <a href="#" id="resend-otp" class="block text-center mt-4 text-sm">Resend OTP</a>
+                </div>
+
+                <!-- RESET -->
+                <div id="reset-password-form" class="hidden">
+                    <h3 class="text-3xl font-black text-center mb-6">New Password</h3>
+                    <input type="hidden" id="reset-email">
+                    <form id="reset-password-form-submit">
+                        {% csrf_token %}
+                        <input type="password" id="new-password"
+                            class="w-full bg-white/60 border py-4 px-6 rounded-[2rem] mono mb-6"
+                            placeholder="NEW PASSWORD">
+                        <button class="w-full bg-brand-600 text-white py-4 rounded-[2rem] font-black">
+                            RESET PASSWORD
+                        </button>
+                    </form>
+                    <a href="#" id="back-to-login-reset" class="block text-center mt-6 text-sm">Back</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+<script>
+    AOS.init({ duration: 1200, once: true });
+
+    const toggle = (hide, show) => {
+        hide.classList.add('hidden');
+        show.classList.remove('hidden');
+    };
+
+    document.getElementById('forgot-password-link').onclick = () =>
+        toggle(login-form, forgot-password-form);
+</script>
+
+</body>
+</html>

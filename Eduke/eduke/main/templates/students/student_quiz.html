@@ -1,0 +1,285 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eduke | Assessment Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'main/images/logobase_white.png' %}">
+
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95' },
+                        accent: { fuchsia: '#d946ef', indigo: '#6366f1', rose: '#f43f5e', amber: '#f59e0b', emerald: '#10b981' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; position: fixed; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .dark body { background-color: #020617; }
+
+        #spotlight {
+            position: fixed; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.15) 0%, transparent 45%);
+            z-index: 1;
+        }
+
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4; z-index: 0; animation: float 20s infinite alternate; }
+        @keyframes float { 0% { transform: translate(0, 0); } 100% { transform: translate(100px, 50px); } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-sidebar {
+            background: rgba(10, 10, 20, 0.98);
+            backdrop-filter: blur(40px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+
+        /* Premium Radio/Option Buttons */
+        .quiz-option {
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .quiz-option:hover { transform: translateX(10px); background: rgba(139, 92, 246, 0.05); }
+        
+        input[type="radio"]:checked + .option-ui {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+            box-shadow: 0 10px 20px -5px rgba(139, 92, 246, 0.2);
+        }
+        input[type="radio"]:checked + .option-ui .radio-circle {
+            background: #8b5cf6;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 15px #8b5cf6;
+        }
+
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+    </style>
+</head>
+
+<body class="antialiased">
+    <div class="orb w-96 h-96 bg-brand-500/10 top-0 left-0"></div>
+
+    <div class="relative z-10 flex h-screen overflow-hidden lg:p-6">
+        
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-500 h-full shrink-0">
+            <div class="flex flex-col h-full glass-sidebar lg:rounded-[3rem] shadow-2xl overflow-hidden border border-white/10">
+                <div class="p-8 pb-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 bg-white/5 shadow-lg">
+                        <img src="{% static 'main/images/logobase_white.png' %}" class="w-6 h-6">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white uppercase italic tracking-tighter leading-none">Eduke<span class="text-accent-fuchsia">.</span></h2>
+                        <p class="text-[8px] font-black text-brand-400 uppercase tracking-[0.3em] mt-1">Assessment</p>
+                    </div>
+                </div>
+
+                <nav class="flex-grow px-4 mt-6 space-y-1.5 overflow-y-auto custom-scroll py-4">
+                    <p class="px-6 text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mb-4">Command Center</p>
+                    <a href="{% url 'student_dashboard' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group">
+                        <i class="fa-solid fa-layer-group group-hover:text-brand-400"></i>
+                        <span class="font-bold text-sm">Dashboard</span>
+                    </a>
+                    <a href="{% url 'student_class' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-white shadow-lg">
+                        <i class="fa-solid fa-chalkboard text-brand-400"></i>
+                        <span class="font-bold text-sm">Your Class</span>
+                    </a>
+                    <a href="{% url 'student_performance' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group">
+                        <i class="fa-solid fa-chart-line group-hover:text-brand-400"></i>
+                        <span class="font-bold text-sm">Performance</span>
+                    </a>
+                    <a href="{% url 'student_prediction' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group">
+                        <i class="fa-solid fa-fire-flame-curved group-hover:text-brand-400"></i>
+                        <span class="font-bold text-sm">Score Prediction</span>
+                    </a>
+                    <a href="{% url 'student_eduke_bot' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group">
+                        <i class="fa-solid fa-robot group-hover:text-brand-400"></i>
+                        <span class="font-bold text-sm">Eduke Bot</span>
+                    </a>
+                    <a href="{% url 'student_chat' %}" class="flex items-center gap-4 px-6 py-3 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group">
+                        <i class="fa-solid fa-comments group-hover:text-brand-400"></i>
+                        <span class="font-bold text-sm">Eduke Chat</span>
+                    </a>
+                </nav>
+
+                <div class="p-6 mt-auto">
+                    <a href="{% url 'logout' %}" class="flex items-center justify-between p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500 transition-all font-black text-[10px] uppercase tracking-widest">
+                        <span>Terminate</span>
+                        <i class="fa-solid fa-power-off"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="h-20 flex items-center justify-between px-8 shrink-0 relative z-20">
+                <div class="flex items-center gap-4">
+                    <button id="hamburger-button" class="lg:hidden w-11 h-11 glass-card rounded-xl flex items-center justify-center text-brand-600 shadow-lg">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                    <h1 class="text-xl font-black dark:text-white uppercase tracking-tighter leading-none italic">Eduke <span class="text-brand-500">Node</span></h1>
+                </div>
+                <button id="theme-switch" class="w-12 h-12 glass-card rounded-2xl flex items-center justify-center text-brand-600 dark:text-amber-400 hover:scale-110 transition-transform shadow-lg">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </header>
+
+            <div id="content-wrapper" class="flex-1 overflow-y-auto px-4 lg:px-10 pb-12 space-y-10 custom-scroll relative z-10">
+                
+                {% if quiz_attempted %}
+                <div class="max-w-4xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-1000">
+                    <section class="p-12 rounded-[3.5rem] bg-gradient-to-br from-brand-600 via-indigo-700 to-fuchsia-900 text-white shadow-2xl relative overflow-hidden group text-center">
+                        <div class="relative z-10">
+                            <span class="px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-[0.3em] mb-6 inline-block italic">Submission Verified</span>
+                            <h2 class="text-5xl font-black tracking-tighter leading-none mb-4">{{ quiz_name }}</h2>
+                            <div class="mt-8 flex justify-center">
+                                <div class="px-10 py-6 bg-white/10 backdrop-blur-3xl border border-white/20 rounded-[2.5rem] shadow-2xl">
+                                    <p class="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 mb-2">Efficiency Rating</p>
+                                    <h3 class="text-6xl font-black text-brand-300">{{ percentage }}%</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-medal absolute -right-8 -bottom-8 text-[15rem] opacity-5 -rotate-12 group-hover:rotate-0 transition-transform duration-1000"></i>
+                    </section>
+
+                    <div class="space-y-6">
+                        {% for question in quiz_results %}
+                        <div class="glass-card rounded-[3rem] p-10 border-l-[12px] {% if question.is_correct %} border-emerald-500 shadow-emerald-500/5 {% else %} border-rose-500 shadow-rose-500/5 {% endif %} relative overflow-hidden transition-all hover:scale-[1.01]">
+                            <div class="flex items-start justify-between gap-6 mb-10 relative z-10">
+                                <h4 class="text-2xl font-black text-slate-800 dark:text-white tracking-tight leading-tight">
+                                    <span class="text-brand-500 opacity-50 mr-2 italic">{{ forloop.counter }}.</span> {{ question.question }}
+                                </h4>
+                                <div class="shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-xl 
+                                    {% if question.is_correct %} bg-emerald-500 text-white shadow-emerald-500/30 {% else %} bg-rose-500 text-white shadow-rose-500/30 {% endif %}">
+                                    <i class="fa-solid {% if question.is_correct %} fa-check-double {% else %} fa-circle-exclamation {% endif %}"></i>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                                {% with opts="A,B,C,D" %}
+                                {% for opt in opts.split %}
+                                <div class="p-5 rounded-2xl border-2 font-bold text-sm flex items-center gap-4 transition-all
+                                    {% if question.correct_option == opt %} bg-emerald-500/10 border-emerald-500/40 text-emerald-600 
+                                    {% elif question.student_response == opt %} bg-rose-500/10 border-rose-500/40 text-rose-600 
+                                    {% else %} border-slate-100 dark:border-white/5 opacity-40 {% endif %}">
+                                    <span class="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/5 flex items-center justify-center text-[10px]">{{ opt }}</span>
+                                    {{ question|get_option_text:opt }}
+                                </div>
+                                {% endfor %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% else %}
+                <form method="post" action="" class="max-w-4xl mx-auto space-y-10 animate-in fade-in duration-700">
+                    {% csrf_token %}
+                    <section class="p-12 rounded-[3.5rem] bg-gradient-to-br from-indigo-600 via-brand-700 to-indigo-900 text-white shadow-2xl relative overflow-hidden group">
+                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
+                            <div>
+                                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-[0.2em] mb-4 inline-block italic">Operational Link Active</span>
+                                <h2 class="text-5xl font-black uppercase italic tracking-tighter leading-none mb-2">{{ quiz_name }}</h2>
+                                <p class="text-brand-200 font-bold uppercase text-[10px] tracking-[0.2em]">Node ID: {{ subject.subject_name|upper }}</p>
+                            </div>
+                            <div class="glass-card bg-white/10 backdrop-blur-xl border-white/20 p-6 rounded-[2rem] text-center shrink-0">
+                                <p class="text-[9px] font-black uppercase tracking-widest opacity-70 mb-2">Assigned Proctor</p>
+                                <p class="text-lg font-black italic">{{ subject.subject_head }}</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-microchip absolute -right-12 -bottom-12 text-[15rem] opacity-5 -rotate-12"></i>
+                    </section>
+
+                    <div class="space-y-8">
+                        {% for question in quiz_questions %}
+                        <div class="glass-card rounded-[3rem] p-10 shadow-xl border border-white/20 relative group overflow-hidden transition-all hover:border-brand-500/30">
+                            <h4 class="text-2xl font-black text-slate-800 dark:text-white tracking-tight mb-10 leading-tight">
+                                <span class="text-brand-500 opacity-40 italic mr-2">{{ forloop.counter }}.</span> {{ question.question }}
+                            </h4>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {% for val, label in question.get_options_list %}
+                                <label class="relative flex items-center cursor-pointer group/opt">
+                                    <input type="radio" name="question_{{ question.id }}" value="{{ val }}" class="hidden peer" required>
+                                    <div class="option-ui w-full p-6 bg-slate-50 dark:bg-white/5 border-2 border-transparent rounded-[2rem] flex items-center transition-all peer-checked:border-brand-500 peer-checked:bg-brand-500/5 peer-hover:bg-brand-500/[0.03]">
+                                        <div class="radio-circle w-6 h-6 rounded-full border-2 border-slate-300 dark:border-white/20 mr-4 flex items-center justify-center transition-all">
+                                            <i class="fa-solid fa-check text-[10px] text-white opacity-0 transition-opacity"></i>
+                                        </div>
+                                        <span class="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover/opt:translate-x-1 transition-transform uppercase tracking-wide">{{ val }}) {{ label }}</span>
+                                    </div>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="flex justify-center pt-10 pb-20">
+                        <button type="submit" class="group relative px-20 py-6 bg-brand-600 hover:bg-brand-700 text-white rounded-[2rem] font-black text-xs uppercase tracking-[0.5em] shadow-2xl shadow-brand-500/40 hover:-translate-y-2 active:scale-95 transition-all overflow-hidden">
+                            <span class="relative z-10">Commit Record</span>
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Spotlight movement
+        document.addEventListener('mousemove', (e) => {
+            const spotlight = document.getElementById('spotlight');
+            spotlight.style.setProperty('--x', `${e.clientX}px`);
+            spotlight.style.setProperty('--y', `${e.clientY}px`);
+        });
+
+        // Theme Toggle
+        const themeBtn = document.getElementById('theme-switch');
+        const themeIcon = document.getElementById('theme-icon');
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            themeIcon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-brand-600';
+        });
+
+        // Responsive Sidebar
+        document.getElementById('hamburger-button').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        });
+    </script>
+</body>
+</html>
